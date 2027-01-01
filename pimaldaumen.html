@@ -51,7 +51,7 @@ header h1 span { color: var(--primary); }
   background: var(--soft); border: 1.5px solid #e2e8f0; border-radius: 12px;
   padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
 }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 10px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 10px; align-items: end; }
 .mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 9px; }
 .mode-card {
   background: #fff; border: 2px solid var(--line); border-radius: 11px; padding: 11px 13px;
@@ -201,7 +201,7 @@ input[type="text"], input[type="number"], select {
           </select>
         </div>
         <div id="soloDiffWrap">
-          <label for="diffSel">Schwierigkeitsgrad (Abstand des Zahlen-Vorschlags)</label>
+          <label for="diffSel">Schwierigkeitsgrad</label>
           <select id="diffSel">
             <option value="easy">Leicht (deutlicher Abstand: ±40–70 %)</option>
             <option value="medium" selected>Mittel (spürbarer Abstand: ±20–35 %)</option>
