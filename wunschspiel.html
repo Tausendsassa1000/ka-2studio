@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Wunschspiel-Werkstatt – Dein persönliches Spiel | ka-2.art</title>
+<meta name="description" content="Wünsche dir ein massgeschneidertes Browser-Spiel für dich, deinen Freundeskreis, deinen Verein oder als Überraschung – mit KI-Ideenfinder und fairem Ausgleich.">
+<style>
+:root {
+  --bg: #f1f5f9; --card: #ffffff; --soft: #f8fafc; --line: #cbd5e1;
+  --text: #0f172a; --muted: #475569; --primary: #2563eb; --primary-d: #1d4ed8;
+  --ok: #15803d; --warn: #b45309;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; min-height: 100dvh;
+  background: var(--bg); color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  line-height: 1.5; touch-action: pan-y;
+}
+#appRoot {
+  max-width: 920px; width: 100%; margin: 8px auto; padding: 16px;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+  display: flex; flex-direction: column; gap: 14px;
+}
+@media (max-width: 600px) {
+  #appRoot { margin: 0; border-radius: 0; border-left: none; border-right: none; padding: 12px 10px 28px; }
+}
+.ka2-bar {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: 8px; padding-bottom: 10px; border-bottom: 1.5px solid #e2e8f0;
+}
+.ka2-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; color: var(--muted); }
+.btn {
+  appearance: none; border: 1.5px solid var(--line); background: var(--soft); color: var(--text);
+  padding: 8px 13px; border-radius: 9px; font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover:not(:disabled) { background: var(--primary-d); color: #fff; }
+.btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+.btn-ok:hover:not(:disabled) { background: #166534; color: #fff; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+header h1 { margin: 0; font-size: clamp(1.4rem, 4vw, 1.85rem); color: var(--text); letter-spacing: -0.02em; }
+header h1 span { color: var(--primary); }
+.sub { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+.card {
+  background: var(--soft); border: 1.5px solid #e2e8f0; border-radius: 12px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.card-title { font-size: 1rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 7px; }
+.step-num {
+  width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff;
+  font-size: 0.8rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 10px; }
+label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+input[type="text"], select, textarea {
+  width: 100%; padding: 9px 11px; border: 1.5px solid var(--line); border-radius: 8px;
+  background: #fff; color: var(--text); font: inherit; font-size: 16px;
+}
+@media (min-width: 601px) { input[type="text"], select, textarea { font-size: 0.94rem; } }
+textarea { min-height: 82px; resize: vertical; line-height: 1.5; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chk-row {
+  display: flex; align-items: flex-start; gap: 9px; font-size: 0.9rem; font-weight: 500;
+  color: var(--text); cursor: pointer; background: #fff; border: 1px solid #cbd5e1;
+  border-radius: 9px; padding: 9px 11px;
+}
+.chk-row input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+.ai-box {
+  background: #fff; border: 1.5px solid #93c5fd; border-left: 5px solid var(--primary);
+  border-radius: 10px; padding: 12px 14px; display: none; flex-direction: column; gap: 8px;
+}
+.briefing-out {
+  background: #fff; border: 1.5px solid #cbd5e1; border-left: 5px solid var(--ok);
+  border-radius: 10px; padding: 12px 14px; font-size: 0.88rem; white-space: pre-wrap;
+  line-height: 1.5; color: var(--text); margin: 0;
+}
+.fair-note {
+  background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px;
+  padding: 11px 13px; font-size: 0.88rem; color: #1e3a8a;
+}
+.fair-note a { color: var(--primary-d); font-weight: 700; text-decoration: none; }
+.fair-note a:hover { text-decoration: underline; }
+.status-msg { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
+@media print {
+  body { background: #fff; }
+  #appRoot { border: none; box-shadow: none; padding: 0; }
+  .ka2-bar, .btn, #aiActionRow { display: none !important; }
+  .card, .briefing-out { background: #fff; border-color: #cbd5e1; page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div id="appRoot">
+  <div class="ka2-bar">
+    <div class="ka2-brand">
+      <svg width="44" height="19" viewBox="0 0 220 95" aria-label="KA2 Logo" style="display:block;flex-shrink:0;border-radius:50%;overflow:hidden;background:#4f4f4f;">
+        <rect x="42" y="0" width="52" height="95" fill="#0068b7"/>
+        <polygon points="42,50 86,95 42,95" fill="#00b4ed"/>
+        <polygon points="88,28 122,74 88,74" fill="#39a935"/>
+        <rect x="88" y="74" width="54" height="21" fill="#ffed00"/>
+        <polygon points="62,0 185,0 185,74 118,74" fill="#e30613"/>
+        <polygon points="164,0 185,0 185,74 176,74" fill="#ea5b0c"/>
+        <polygon points="142,74 185,74 172,95 142,95" fill="#e6007e"/>
+        <path d="M36,0 H47 V45 L88,0 H103 L61,46 L104,95 H89 L47,48 V95 H36 Z" fill="#2d2d2d"/>
+        <path d="M111,0 H123 L156,95 H144 L136,72 H98 L90,95 H78 Z M102,62 H132 L117,17 Z" fill="#2d2d2d"/>
+        <path d="M138,26 C138,10 150,2 164,2 C178,2 187,11 187,25 C187,39 177,48 161,61 L148,72 H187 V83 H134 V73 L153,56 C168,43 175,36 175,25 C175,17 170,12 163,12 C155,12 150,18 150,27 Z" fill="#2d2d2d"/>
+      </svg>
+      <span>ka-2.art · Wunschspiel-Werkstatt</span>
+    </div>
+    <div class="row">
+      <a href="wort-salat.html" class="btn">🎲 Zu Wort-Salat</a>
+      <a href="https://ka-2.art" target="_top" class="btn">⌂ ka-2.art</a>
+      <button type="button" class="btn" id="btnReset">↺ Neu beginnen</button>
+    </div>
+  </div>
+
+  <header>
+    <h1>Dein persönliches <span>Wunschspiel</span></h1>
+    <div class="sub">Ein eigenes Browser-Spiel – massgeschneidert für eine Person, deinen Freundeskreis, deine Familie, deinen Verein oder als Überraschung. Ohne Login, direkt spielbar auf Handy, Tablet und PC.</div>
+  </header>
+
+  <!-- SCHRITT 1: ANLASS & ZIELGRUPPE -->
+  <section class="card">
+    <div class="card-title"><span class="step-num">1</span> Für wen &amp; zu welchem Anlass?</div>
+    <div class="grid2">
+      <div>
+        <label for="reqType">Art der Anfrage</label>
+        <select id="reqType">
+          <option value="wunschspiel">Reguläre Wunschspiel-Anfrage</option>
+          <option value="gewinn">Gewinn-Einlösung (Wort-Salat / Challenge)</option>
+          <option value="ueberraschung">Geheimes Überraschungs-Spiel für jemanden</option>
+        </select>
+      </div>
+      <div>
+        <label for="audience">Wer wird mitspielen?</label>
+        <select id="audience">
+          <option value="einzelperson">Eine bestimmte Person (Solo / Geschenk)</option>
+          <option value="freundeskreis" selected>Freundeskreis / WG (2–8 Spielende)</option>
+          <option value="familie">Familie / mehrere Generationen</option>
+          <option value="verein">Verein / Team / Quartier-Anlass</option>
+        </select>
+      </div>
+      <div>
+        <label for="occasion">Anlass &amp; Wunsch-Termin (optional)</label>
+        <input type="text" id="occasion" placeholder="z. B. 40. Geburtstag im Mai, Vereinsfest, Spielabend ...">
+      </div>
+      <div>
+        <label for="gameStyle">Gewünschte Spiel-Richtung</label>
+        <select id="gameStyle">
+          <option value="offen">Noch offen – lass uns gemeinsam die beste Idee finden</option>
+          <option value="quiz">Quiz &amp; Insider-Wissen (über Person, Ort oder Thema)</option>
+          <option value="wort">Wortwitz, Geschichten &amp; Kreativität</option>
+          <option value="musik_bild">Musik, Klang, Fotos oder Erinnerungen</option>
+          <option value="team">Kooperatives Team- &amp; Aufgaben-Spiel</option>
+          <option value="geschick">Geschicklichkeit &amp; schnelle Reflexe</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCHRITT 2: PERSÖNLICHE ZUTATEN -->
+  <section class="card">
+    <div class="card-title"><span class="step-num">2</span> Interessen, Humor &amp; persönliche Zutaten</div>
+    <div class="grid2">
+      <div>
+        <label for="interests">Hobbys, Leidenschaften, Lieblingsthemen</label>
+        <textarea id="interests" placeholder="Was begeistert die Beteiligten? z. B. Reisen, Kochen, 80er-Musik, Berge, Katzen, bestimmte Insider-Witze ..."></textarea>
+      </div>
+      <div>
+        <label for="vibe">Stimmung, Humor &amp; No-Gos</label>
+        <textarea id="vibe" placeholder="Eher locker-albern, feinsinnig, knifflig oder gemütlich? Gibt es Themen, die bewusst aussen vor bleiben sollen?"></textarea>
+      </div>
+    </div>
+    <label class="chk-row">
+      <input type="checkbox" id="chkCircle">
+      <span><b>Überraschungs-Option (Umfeld einbeziehen):</b> Für noch persönlichere Details dürfen gerne kurze Gespräche mit 1–2 eingeweihten Personen aus dem Umfeld geführt werden.</span>
+    </label>
+  </section>
+
+  <!-- SCHRITT 3: OPTIONALES KI-INTERVIEW -->
+  <section class="card">
+    <div class="card-title"><span class="step-num">3</span> Optional: KI-Ideenfinder (3 gezielte Rückfragen &amp; erste Spiel-Skizze)</div>
+    <div class="sub" style="margin:0;font-size:0.86rem">Wenn du magst, stellt dir unsere Werkstatt-KI zuerst 3 gezielte Rückfragen zu deinen Angaben und entwirft daraus eine erste, unverbindliche Spiel-Skizze für unser Gespräch.</div>
+    <div class="row" id="aiActionRow">
+      <button type="button" class="btn btn-primary" id="btnAiAsk">🧭 1. Drei vertiefende Fragen erhalten</button>
+      <button type="button" class="btn" id="btnAiSketch">✨ 2. Erste Spiel-Skizze entwerfen</button>
+      <span id="aiStatus" class="status-msg"></span>
+    </div>
+    <div id="aiQuestionsBox" class="ai-box">
+      <strong>Vertiefende Fragen für dein Wunschspiel:</strong>
+      <div id="aiQuestionsTxt" style="white-space:pre-wrap;font-size:0.92rem"></div>
+      <textarea id="aiAnswers" placeholder="Deine kurzen Antworten auf die Fragen (danach auf «2. Erste Spiel-Skizze entwerfen» klicken) ..."></textarea>
+    </div>
+    <div id="aiSketchBox" class="ai-box" style="border-left-color:#15803d;border-color:#86efac">
+      <strong>Erste kreative Spiel-Skizze (als Gesprächs-Grundlage):</strong>
+      <div id="aiSketchTxt" style="white-space:pre-wrap;font-size:0.92rem"></div>
+    </div>
+  </section>
+
+  <!-- SCHRITT 4: GEGENLEISTUNG, KONTAKT & BERICHT -->
+  <section class="card">
+    <div class="card-title"><span class="step-num">4</span> Fairer Ausgleich &amp; direkter Kontakt</div>
+    <div class="fair-note">
+      <b>Prinzip fairer Ausgleich:</b> Sobald wir den Umfang gemeinsam eingeschätzt haben, vereinbaren wir eine stimmige Gegenleistung. <b>Gegenleistung muss nicht zwingend Geld sein</b> – ebenso willkommen sind ein Tausch von Fähigkeiten, eine konkrete Unterstützung, Weiterempfehlungen oder ein freiwilliger Beitrag nach eigenem Ermessen (wie auf <a href="https://protagonistar.ch" target="_blank" rel="noopener">protagonistar.ch ↗</a>). Bei gewonnenen Challenge-Spielen entfällt die Gegenleistung natürlich komplett.
+    </div>
+    <div class="grid2">
+      <div>
+        <label for="exchangeIdea">Deine Idee für eine Gegenleistung (optional)</label>
+        <input type="text" id="exchangeIdea" placeholder="z. B. Gewinn-Einlösung, Tausch-Angebot, finanzieller Beitrag, noch offen ...">
+      </div>
+      <div>
+        <label for="contactName">Dein Name oder Pseudonym</label>
+        <input type="text" id="contactName" placeholder="Wie darf ich dich ansprechen?">
+      </div>
+      <div>
+        <label for="contactWay">Bevorzugter Kontaktweg</label>
+        <select id="contactWay">
+          <option value="E-Mail">E-Mail</option>
+          <option value="WhatsApp / Telefon">WhatsApp / Telefon</option>
+          <option value="Microsoft Teams (kurzes Kennenlernen)">Microsoft Teams (kurzes Kennenlernen)</option>
+        </select>
+      </div>
+      <div>
+        <label for="contactDetail">Deine Kontakt-Angabe (nur für deine Kopie / Nachricht)</label>
+        <input type="text" id="contactDetail" placeholder="E-Mail-Adresse oder Telefonnummer ...">
+      </div>
+    </div>
+    <label class="chk-row">
+      <input type="checkbox" id="chkStory" checked>
+      <span><b>Entstehungsgeschichte teilen (optional):</b> Ich bin einverstanden, dass nach der Umsetzung kurz und wohlwollend über die Entstehung des Spiels berichtet werden darf (auf Wunsch selbstverständlich anonymisiert).</span>
+    </label>
+  </section>
+
+  <!-- SCHRITT 5: FERTIGES BRIEFING -->
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="card-title"><span class="step-num">5</span> Dein fertiges Wunschspiel-Briefing</div>
+      <span id="saveStatus" class="status-msg">Lokal zwischengespeichert</span>
+    </div>
+    <pre id="briefingOut" class="briefing-out"></pre>
+    <div class="row">
+      <button type="button" class="btn btn-ok" id="btnCopy">📋 Briefing kopieren</button>
+      <button type="button" class="btn btn-primary" id="btnMail">✉ Per E-Mail öffnen</button>
+      <button type="button" class="btn" id="btnDownload">↓ Als Textdatei (.txt)</button>
+      <button type="button" class="btn" onclick="window.print()">🖨 Drucken / PDF</button>
+    </div>
+    <div id="actionFeedback" class="status-msg"></div>
+  </section>
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'ka2_wunschspiel_v1';
+  const WORKER_URL = ['https:/', 'prota-ai.stephan-mayenknecht.workers.dev'].join('/');
+  const cleanCH = s => (s || '').replace(/\u00df/g, 'ss');
+
+  const FIELDS = [
+    'reqType', 'audience', 'occasion', 'gameStyle', 'interests', 'vibe',
+    'aiAnswers', 'exchangeIdea', 'contactName', 'contactWay', 'contactDetail'
+  ];
+  let aiQuestions = '', aiSketch = '';
+
+  function getVal(id) {
+    const el = document.getElementById(id);
+    return el ? cleanCH(el.value).trim() : '';
+  }
+  function getSelText(id) {
+    const el = document.getElementById(id);
+    return (el && el.selectedOptions && el.selectedOptions[0]) ? cleanCH(el.selectedOptions[0].textContent) : '';
+  }
+
+  function buildBriefing() {
+    const lines = [
+      'KA-2 WUNSCHSPIEL-BRIEFING',
+      '========================',
+      'Art der Anfrage: ' + getSelText('reqType'),
+      'Mitspielende: ' + getSelText('audience'),
+      'Anlass / Wunsch-Termin: ' + (getVal('occasion') || '(noch offen)'),
+      'Spiel-Richtung: ' + getSelText('gameStyle'),
+      '',
+      'INTERESSEN & ZUTATEN:',
+      getVal('interests') || '(noch nicht ausgefüllt)',
+      '',
+      'STIMMUNG, HUMOR & NO-GOS:',
+      getVal('vibe') || '(noch nicht ausgefüllt)',
+      '',
+      'ÜBERRASCHUNG / UMFELD:',
+      document.getElementById('chkCircle').checked
+        ? 'Ja – kurze Gespräche mit eingeweihten Personen aus dem Umfeld sind willkommen.'
+        : 'Nein – direkte Abstimmung mit mir reicht aus.'
+    ];
+    if (getVal('aiAnswers')) {
+      lines.push('', 'ANTWORTEN AUF VERTIEFENDE FRAGEN:', getVal('aiAnswers'));
+    }
+    if (aiSketch) {
+      lines.push('', 'ERSTE KI-SPIEL-SKIZZE:', aiSketch);
+    }
+    lines.push(
+      '',
+      'FAIRER AUSGLEICH & KONTAKT:',
+      'Idee zur Gegenleistung: ' + (getVal('exchangeIdea') || 'Gemeinsam nach Umfang klären'),
+      'Ansprechperson: ' + (getVal('contactName') || '(noch offen)'),
+      'Kontaktweg: ' + getVal('contactWay') + (getVal('contactDetail') ? (' · ' + getVal('contactDetail')) : ''),
+      'Bericht über Umsetzung: ' + (document.getElementById('chkStory').checked ? 'Ja, gerne (auf Wunsch anonymisiert)' : 'Lieber ganz privat halten')
+    );
+    return lines.join('\n');
+  }
+
+  function saveState() {
+    const data = { aiQuestions, aiSketch, chkCircle: document.getElementById('chkCircle').checked, chkStory: document.getElementById('chkStory').checked };
+    FIELDS.forEach(id => { data[id] = getVal(id); });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+    document.getElementById('briefingOut').textContent = buildBriefing();
+    document.getElementById('saveStatus').textContent = 'Lokal gesichert · ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      FIELDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && typeof d[id] === 'string' && d[id] !== '') el.value = cleanCH(d[id]);
+      });
+      if (typeof d.chkCircle === 'boolean') document.getElementById('chkCircle').checked = d.chkCircle;
+      if (typeof d.chkStory === 'boolean') document.getElementById('chkStory').checked = d.chkStory;
+      if (d.aiQuestions) {
+        aiQuestions = cleanCH(d.aiQuestions);
+        document.getElementById('aiQuestionsTxt').textContent = aiQuestions;
+        document.getElementById('aiQuestionsBox').style.display = 'flex';
+      }
+      if (d.aiSketch) {
+        aiSketch = cleanCH(d.aiSketch);
+        document.getElementById('aiSketchTxt').textContent = aiSketch;
+        document.getElementById('aiSketchBox').style.display = 'flex';
+      }
+    } catch (e) {}
+  }
+
+  async function askWorker(sys, msg) {
+    const body = JSON.stringify({ system: cleanCH(sys), messages: [{ role: 'user', content: cleanCH(msg) }] });
+    for (let i = 1; i <= 4; i++) {
+      try {
+        const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        let t = await r.text();
+        try { const j = JSON.parse(t); if (j && j.error) throw new Error('OVERLOAD'); t = j.reply || j.text || t; } catch (pe) { if (pe.message === 'OVERLOAD') throw pe; }
+        if (/"status"\s*:\s*"UNAVAILABLE"|"code"\s*:\s*503/i.test(t)) throw new Error('OVERLOAD');
+        return cleanCH(t).trim();
+      } catch (e) {
+        if (i === 4) throw new Error(e.message === 'OVERLOAD' ? 'KI ist kurz ausgelastet – bitte in 5 Sekunden nochmals klicken.' : e.message);
+        await new Promise(res => setTimeout(res, i * 1500));
+      }
+    }
+  }
+
+  document.getElementById('btnAiAsk').addEventListener('click', async () => {
+    if (!getVal('interests') && !getVal('occasion')) {
+      return alert('Bitte trage oben kurz Anlass oder ein paar Interessen ein, damit die Fragen wirklich zu euch passen.');
+    }
+    const st = document.getElementById('aiStatus');
+    st.textContent = 'Formuliere 3 gezielte Rückfragen ...';
+    const sys = 'Du bist Spielentwickler:in bei KA-2 (ka-2.art) und hilfst dabei, ein massgeschneidertes Browser-Spiel zu entwerfen. Regeln: Schweizer Hochdeutsch (immer ss statt ß), wertschätzende Du-Form, KEINE Begrüssung, gendergerecht (Partizipien wie Spielende/Beteiligte). Stelle genau 3 kurze, neugierige Rückfragen (mit • aufgezählt), die helfen, das Spiel unverwechselbar persönlich zu machen (z. B. Insider-Momente, Lieblingsmechanik, Überraschungs-Effekt). Maximal 90 Wörter.';
+    try {
+      aiQuestions = await askWorker(sys, buildBriefing());
+      document.getElementById('aiQuestionsTxt').textContent = aiQuestions;
+      document.getElementById('aiQuestionsBox').style.display = 'flex';
+      st.textContent = '✓ Fragen bereit – beantworte sie im Kasten und klicke danach auf «2. Erste Spiel-Skizze entwerfen».';
+      saveState();
+    } catch (e) {
+      st.textContent = cleanCH(e.message);
+    }
+  });
+
+  document.getElementById('btnAiSketch').addEventListener('click', async () => {
+    if (!getVal('interests') && !getVal('occasion') && !getVal('aiAnswers')) {
+      return alert('Bitte fülle zuerst ein paar Angaben aus, damit eine persönliche Spiel-Skizze entstehen kann.');
+    }
+    const st = document.getElementById('aiStatus');
+    st.textContent = 'Entwerfe eine erste persönliche Spiel-Skizze ...';
+    const sys = 'Du bist Spielentwickler:in bei KA-2 (ka-2.art). Regeln: Schweizer Hochdeutsch (immer ss), Du-Form, KEINE Begrüssung, gendergerecht (Spielende, Beteiligte). Entwirf auf Basis der Angaben eine charmante, realistisch im Browser umsetzbare erste Spiel-Skizze: 1) Arbeitstitel, 2) Grundidee in 2 Sätzen, 3) Ein persönliches Highlight-Element, 4) Geschätzte Spieldauer. Maximal 130 Wörter.';
+    try {
+      aiSketch = await askWorker(sys, buildBriefing());
+      document.getElementById('aiSketchTxt').textContent = aiSketch;
+      document.getElementById('aiSketchBox').style.display = 'flex';
+      st.textContent = '✓ Spiel-Skizze wurde direkt in dein Briefing unten übernommen.';
+      saveState();
+    } catch (e) {
+      st.textContent = cleanCH(e.message);
+    }
+  });
+
+  document.getElementById('btnCopy').addEventListener('click', () => {
+    navigator.clipboard.writeText(buildBriefing()).catch(() => {});
+    document.getElementById('actionFeedback').textContent = '✓ Briefing kopiert – du kannst es jetzt einfach per E-Mail, WhatsApp oder Teams senden.';
+  });
+
+  document.getElementById('btnMail').addEventListener('click', () => {
+    const subj = encodeURIComponent('Wunschspiel-Anfrage via ka-2.art' + (getVal('contactName') ? (' (' + getVal('contactName') + ')') : ''));
+    const body = encodeURIComponent(buildBriefing());
+    window.location.href = 'mailto:info@ka-2-art?subject=' + subj + '&body=' + body;
+  });
+W
+  document.getElementById('btnDownload').addEventListener('click', () => {
+    const blob = new Blob([buildBriefing()], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ka2-wunschspiel-briefing.txt';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    if (!confirm('Alle Eingaben wirklich zurücksetzen?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  });
+
+  FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.addEventListener('input', saveState); el.addEventListener('change', saveState); }
+  });
+  document.getElementById('chkCircle').addEventListener('change', saveState);
+  document.getElementById('chkStory').addEventListener('change', saveState);
+
+  loadState();
+  saveState();
+})();
+</script>
+</body>
+</html>
