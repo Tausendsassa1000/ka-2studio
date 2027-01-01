@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>K2-WELTREKORDE – Das Buch der fast höchsten Gipfel | ka-2.art</title>
+<meta name="description" content="Erfinde deinen eigenen augenzwinkernden Weltrekord, fordere andere heraus oder sichere dir ein exklusives Unikat – im humorvollen Rekordbuch von ka-2.art.">
+<style>
+:root {
+  --bg: #f1f5f9; --card: #ffffff; --soft: #f8fafc; --line: #cbd5e1;
+  --text: #0f172a; --muted: #475569; --primary: #2563eb; --primary-d: #1d4ed8;
+  --gold: #b45309; --gold-bg: #fef3c7; --ok: #15803d; --danger: #b91c1c;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; min-height: 100dvh;
+  background: var(--bg); color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  line-height: 1.5; touch-action: pan-y;
+}
+#appRoot {
+  max-width: 960px; width: 100%; margin: 8px auto; padding: 16px;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+  display: flex; flex-direction: column; gap: 13px;
+}
+@media (max-width: 600px) {
+  #appRoot { margin: 0; border-radius: 0; border-left: none; border-right: none; padding: 12px 10px 28px; }
+}
+.ka2-bar {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: 8px; padding-bottom: 10px; border-bottom: 1.5px solid #e2e8f0;
+}
+.ka2-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; color: var(--muted); }
+.nav-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab-btn, .btn {
+  appearance: none; border: 1.5px solid var(--line); background: var(--soft); color: var(--text);
+  padding: 8px 13px; border-radius: 9px; font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.tab-btn:hover, .btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+.tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover:not(:disabled) { background: var(--primary-d); color: #fff; }
+.btn-gold { background: #d97706; color: #fff; border-color: #b45309; }
+.btn-gold:hover:not(:disabled) { background: #b45309; color: #fff; }
+.btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+.btn-ok:hover:not(:disabled) { background: #166534; color: #fff; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+header { display: flex; flex-direction: column; gap: 4px; }
+header h1 { margin: 0; font-size: clamp(1.45rem, 4.2vw, 1.9rem); color: var(--text); letter-spacing: -0.02em; }
+header h1 span { color: #b45309; }
+.sub { color: var(--muted); font-size: 0.92rem; }
+.k2-motto {
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+  background: var(--gold-bg); color: #92400e; border: 1px solid #f59e0b;
+  border-radius: 99px; padding: 3px 11px; font-size: 0.78rem; font-weight: 700;
+}
+.panel { display: none; flex-direction: column; gap: 12px; }
+.panel.act { display: flex; }
+.card {
+  background: var(--soft); border: 1.5px solid #e2e8f0; border-radius: 12px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 10px; }
+label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+input[type="text"], input[type="url"], select, textarea {
+  width: 100%; padding: 9px 11px; border: 1.5px solid var(--line); border-radius: 8px;
+  background: #fff; color: var(--text); font: inherit; font-size: 16px;
+}
+@media (min-width: 601px) { input[type="text"], input[type="url"], select, textarea { font-size: 0.94rem; } }
+textarea { min-height: 86px; resize: vertical; line-height: 1.5; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 9px; }
+.mode-opt {
+  background: #fff; border: 2px solid var(--line); border-radius: 11px; padding: 11px 13px;
+  cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: 0.15s;
+}
+.mode-opt.sel { border-color: var(--primary); background: #eff6ff; }
+.mode-opt.sel-gold { border-color: #d97706; background: #fffbeb; }
+.chk-row {
+  display: flex; align-items: flex-start; gap: 9px; font-size: 0.88rem;
+  color: var(--text); cursor: pointer; background: #fff; border: 1px solid #cbd5e1;
+  border-radius: 9px; padding: 9px 11px;
+}
+.chk-row input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+.rec-card {
+  background: #fff; border: 1.5px solid #e2e8f0; border-left: 5px solid #d97706;
+  border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 7px;
+}
+.rec-card.challenge { border-left-color: var(--primary); }
+.rec-card.local { border-left-color: var(--ok); }
+.rec-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 6px; }
+.rec-title { font-size: 1.08rem; font-weight: 800; color: #0f172a; }
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 0.76rem;
+  font-weight: 700; background: #e2e8f0; color: #334155;
+}
+.b-chal { background: #dbeafe; color: #1e40af; }
+.b-excl { background: #fef3c7; color: #92400e; }
+.b-loc { background: #dcfce7; color: #166534; }
+.ai-box {
+  background: #fff; border: 1.5px solid #93c5fd; border-left: 5px solid var(--primary);
+  border-radius: 10px; padding: 13px 15px; display: none; flex-direction: column; gap: 8px;
+}
+.ai-box.ok { border-color: #86efac; border-left-color: var(--ok); background: #f0fdf4; }
+.ai-box.warn { border-color: #f59e0b; border-left-color: #b45309; background: #fffbeb; }
+.status-msg { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+.kodex-note {
+  font-size: 0.85rem; color: var(--muted); background: #f1f5f9;
+  border-radius: 9px; padding: 10px 12px; border: 1px solid #cbd5e1;
+}
+.kodex-note a { color: var(--primary); font-weight: 700; text-decoration: none; }
+.kodex-note a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div id="appRoot">
+  <div class="ka2-bar">
+    <div class="ka2-brand">
+      <svg width="44" height="19" viewBox="0 0 220 95" aria-label="KA2 Logo" style="display:block;flex-shrink:0;border-radius:50%;overflow:hidden;background:#4f4f4f;">
+        <rect x="42" y="0" width="52" height="95" fill="#0068b7"/>
+        <polygon points="42,50 86,95 42,95" fill="#00b4ed"/>
+        <polygon points="88,28 122,74 88,74" fill="#39a935"/>
+        <rect x="88" y="74" width="54" height="21" fill="#ffed00"/>
+        <polygon points="62,0 185,0 185,74 118,74" fill="#e30613"/>
+        <polygon points="164,0 185,0 185,74 176,74" fill="#ea5b0c"/>
+        <polygon points="142,74 185,74 172,95 142,95" fill="#e6007e"/>
+        <path d="M36,0 H47 V45 L88,0 H103 L61,46 L104,95 H89 L47,48 V95 H36 Z" fill="#2d2d2d"/>
+        <path d="M111,0 H123 L156,95 H144 L136,72 H98 L90,95 H78 Z M102,62 H132 L117,17 Z" fill="#2d2d2d"/>
+        <path d="M138,26 C138,10 150,2 164,2 C178,2 187,11 187,25 C187,39 177,48 161,61 L148,72 H187 V83 H134 V73 L153,56 C168,43 175,36 175,25 C175,17 170,12 163,12 C155,12 150,18 150,27 Z" fill="#2d2d2d"/>
+      </svg>
+      <span>ka-2.art · K2-Weltrekorde</span>
+    </div>
+    <div class="nav-tabs">
+      <button type="button" class="tab-btn active" data-tab="book">🏆 Rekordbuch (<span id="recCount">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="new">✦ Rekord anmelden</button>
+      <button type="button" class="tab-btn" data-tab="rules">🏔️ K2-Kodex</button>
+    </div>
+  </div>
+
+  <header>
+    <span class="k2-motto">🏔️ K2 – Der zweithöchste Gipfel: Gleich nach der Elite die Besten!</span>
+    <h1>K2-<span>WELTREKORDE</span></h1>
+    <div class="sub">Das humorvolle Pendant zu klassischen Rekordbüchern: Erfinde einen eigenen, herrlich speziellen Rekord, zeige deine Fähigkeiten mit einem Augenzwinkern – exklusiv oder als offene Challenge.</div>
+  </header>
+
+  <!-- TAB 1: REKORDBUCH -->
+  <section id="tab-book" class="panel act">
+    <div class="card">
+      <div class="row">
+        <input type="text" id="searchInp" placeholder="Rekordbuch durchsuchen (z. B. Pizza, Äpfel, Balance)..." style="flex:1;min-width:200px">
+        <select id="modeFilter" style="width:auto">
+          <option value="all">Alle Einträge</option>
+          <option value="challenge">⚡ Offene Challenges</option>
+          <option value="exklusiv">💎 Exklusiv-Unikate</option>
+          <option value="local">✦ Eigene Entwürfe</option>
+        </select>
+        <button type="button" class="btn btn-gold" id="btnQuickNew">+ Eigenen Rekord erfinden</button>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <span class="status-msg" id="bookStatus">Geprüfte K2-Einträge &amp; deine lokalen Rekorde</span>
+        <button type="button" class="btn" id="btnSubmitAll" style="padding:6px 11px;font-size:0.84rem">✉ Eigene Rekorde einreichen</button>
+      </div>
+      <div id="submitFeedback" class="status-msg"></div>
+    </div>
+    <div id="recordsList" style="display:flex;flex-direction:column;gap:10px"></div>
+  </section>
+
+  <!-- TAB 2: REKORD ANMELDEN -->
+  <section id="tab-new" class="panel">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <strong style="font-size:1.05rem" id="formHeading">1. Deinen K2-Weltrekord beschreiben</strong>
+        <button type="button" class="btn" id="btnInspire" style="padding:5px 10px;font-size:0.83rem">🎲 Zufalls-Idee</button>
+      </div>
+
+      <div id="challengeBanner" style="display:none;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:9px;padding:9px 12px;font-size:0.88rem;color:#1e3a8a"></div>
+
+      <div class="grid2">
+        <div>
+          <label for="recTitle">Titel des Rekords</label>
+          <input type="text" id="recTitle" placeholder="z. B. Drei Äpfel freihändig stapeln auf einem Holztisch ...">
+        </div>
+        <div>
+          <label for="recHolder">Name oder Pseudonym (Rekordhaltende Person)</label>
+          <input type="text" id="recHolder" placeholder="z. B. Gipfelstürmer:in Max">
+        </div>
+        <div>
+          <label for="recCat">Kategorie</label>
+          <select id="recCat">
+            <option value="Alltag & Geschick">Alltag &amp; Geschick</option>
+            <option value="Kulinarik & Genuss">Kulinarik &amp; Genuss</option>
+            <option value="Balance & Bewegung">Balance &amp; Bewegung</option>
+            <option value="Stimme, Wort & Klang">Stimme, Wort &amp; Klang</option>
+            <option value="Kreativ & Kurios">Kreativ &amp; Kurios</option>
+          </select>
+        </div>
+        <div>
+          <label for="recValue">Erreichte Leistung / Messwert</label>
+          <input type="text" id="recValue" placeholder="z. B. 1 Stück in 48 Sek. / 3 Äpfel für 12 Sek. / 14 Wörter">
+        </div>
+      </div>
+
+      <div>
+        <label for="recDesc">Genaue Beschreibung &amp; Regeln (Was macht diesen Rekord besonders?)</label>
+        <textarea id="recDesc" placeholder="Beschreibe kurz Ablauf, Bedingungen und das kleine Augenzwinkern dahinter ..."></textarea>
+      </div>
+
+      <div>
+        <label>2. Modus wählen: Herausfordern lassen oder exklusiv behalten?</label>
+        <div class="mode-grid">
+          <div class="mode-opt sel" id="optChallenge" data-mode="challenge">
+            <strong>⚡ Zur Challenge einladen</strong>
+            <span style="font-size:0.83rem;color:var(--muted)">Andere Spielende dürfen deinen Rekord überbieten und den K2-Gipfel in dieser Disziplin erobern.</span>
+          </div>
+          <div class="mode-opt" id="optExklusiv" data-mode="exklusiv">
+            <strong>💎 Exklusiv behalten (Unikat)</strong>
+            <span style="font-size:0.83rem;color:var(--muted)">Bleibt dein persönliches Unikat. Bedingung: Er muss so speziell gestaltet sein, dass keine allgemeine Kategorie blockiert wird (z. B. nicht einfach «3 Äpfel stapeln», sondern mit eigenem Twist).</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label for="recProof">Beweis-Link (Instagram, TikTok, YouTube o. ä. · optional beim Testen)</label>
+          <input type="url" id="recProof" placeholder="https://www.instagram.com/p/...">
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <span class="status-msg" style="font-size:0.8rem">Dein Foto/Video bleibt auf deinem eigenen Profil – wir verlinken nur dorthin, sodass alle Bildrechte voll bei dir bleiben.</span>
+        </div>
+      </div>
+
+      <label class="chk-row">
+        <input type="checkbox" id="chkRights">
+        <span><b>Rechte &amp; Sicherheit:</b> Mein verlinkter Beitrag ist mein eigener öffentlicher Post, alle darauf sichtbaren Personen sind einverstanden, und der Rekord ist völlig ungefährlich und respektvoll.</span>
+      </label>
+
+      <div class="row">
+        <button type="button" class="btn btn-primary" id="btnCheckAi">🔍 K2-Rekord-Prüfung (Existenz, Exklusivität &amp; Kodex)</button>
+        <button type="button" class="btn" id="btnClearForm">↺ Leeren</button>
+      </div>
+
+      <div id="aiBox" class="ai-box">
+        <div class="row" style="justify-content:space-between">
+          <strong id="aiTitle">Prüfung läuft ...</strong>
+          <span class="badge" id="aiBadge">…</span>
+        </div>
+        <div id="aiText" style="font-size:0.92rem;white-space:pre-wrap"></div>
+        <div id="aiTipBox" style="display:none;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:9px 11px;font-size:0.88rem">
+          <b>Vorschlag zur Verfeinerung:</b> <span id="aiSuggestion"></span>
+          <div style="margin-top:6px"><button type="button" class="btn" id="btnApplySugg" style="padding:5px 10px;font-size:0.82rem">✓ Titel-Vorschlag übernehmen</button></div>
+        </div>
+        <div id="aiApproveActions" class="row" style="display:none;margin-top:4px">
+          <button type="button" class="btn btn-ok" id="btnSaveRecord">🏆 Ins Rekordbuch eintragen</button>
+          <button type="button" class="btn btn-gold" id="btnCert">📜 K2-Urkunde (.png) laden</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: K2-KODEX -->
+  <section id="tab-rules" class="panel">
+    <div class="card">
+      <strong style="font-size:1.06rem">🏔️ Warum K2-Weltrekorde?</strong>
+      <p style="margin:0;font-size:0.93rem">
+        Der Mount Everest ist für die verbissene Elite. Der <b>K2</b> ist der zweithöchste Gipfel der Welt – und genau dort spielt <b>ka-2.art</b>: <i>gleich nach der Elite die Besten</i>, aber mit deutlich mehr Humor, Fantasie und Freude am Ausprobieren.
+      </p>
+      <p style="margin:0;font-size:0.93rem">
+        Das Prinzip entspricht der Haltung von <a href="https://protagonistar.ch" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700">protagonistar.ch ↗</a>: Zeige deine Fähigkeiten, erfinde neue Perspektiven und nimm dich selbst dabei nicht allzu ernst. Wer Lust auf einen freundlichen Wettkampf hat, öffnet seinen Rekord als <b>Challenge</b>; wer ein liebevolles Unikat erschaffen will, wählt <b>Exklusiv</b> und formuliert es so originell, dass die Bühne für alle anderen frei bleibt.
+      </p>
+      <div class="kodex-note">
+        <b>Faire Spielregeln &amp; Datenschutz:</b><br>
+        • <b>Bildrechte bleiben bei dir:</b> Fotos oder Videos werden nicht auf unseren Servern gespeichert, sondern lediglich als externer Link (z. B. zu deinem Instagram-Beitrag) verknüpft.<br>
+        • <b>Sicherheit &amp; Respekt:</b> Keine gefährlichen Mutproben, kein Verletzungsrisiko, keine Abwertung anderer Menschen.<br>
+        • <b>Prüfung vor Veröffentlichung:</b> Wie in einem echten Rekordbuch werden eingereichte Einträge vor der weltweiten Aufnahme kurz redaktionell geprüft.
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  const WORKER_URL = ['https:/', 'prota-ai.stephan-mayenknecht.workers.dev'].join('/');
+  const STORAGE_KEY = 'ka2_weltrekord_v1';
+  const cleanCH = s => (s || '').replace(/\u00df/g, 'ss');
+
+  const CURATED_RECORDS = [
+    {
+      id: 'k2_pizza',
+      title: 'Einbeiniges Pizza-Essen ohne eine einzige Krümel-Landung',
+      holder: 'Stephan · Redaktion',
+      cat: 'Kulinarik & Genuss',
+      value: '1 Stück in 64 Sek. (auf links)',
+      mode: 'challenge',
+      curated: true,
+      date: '01.01.2027',
+      proofUrl: '',
+      desc: 'Auf einem Bein stehend ein knuspriges Stück Pizza verspeisen, ohne das zweite Bein abzusetzen und ohne dass Käse oder Teig den Boden berühren. Wer schafft es ruhiger oder schneller?'
+    },
+    {
+      id: 'k2_aepfel',
+      title: 'Drei Granny-Smith-Äpfel auf einem Frühstücksbrett stapeln während man leise summt',
+      holder: 'Gipfel-Archivarin Nora',
+      cat: 'Alltag & Geschick',
+      value: '3 Äpfel · 14 Sekunden stabil',
+      mode: 'exklusiv',
+      curated: true,
+      date: '01.01.2027',
+      proofUrl: '',
+      desc: 'Weil einfaches «3 Äpfel stapeln» zu allgemein wäre, macht die Kombination aus grünen Äpfeln, Holzbrett und entspanntem Summen diesen Eintrag zu einem geschützten K2-Unikat.'
+    },
+    {
+      id: 'k2_socken',
+      title: 'Längstes fehlerfreies Pfeifen einer Filmmelodie beim einhändigen Socken-Paaren',
+      holder: 'Duo Taktfest',
+      cat: 'Stimme, Wort & Klang',
+      value: '7 Paar Socken in 90 Sek.',
+      mode: 'challenge',
+      curated: true,
+      date: '01.01.2027',
+      proofUrl: '',
+      desc: 'Aus einem gemischten Wäschekorb nur mit der nicht-dominanten Hand passende Sockenpaare bilden und dabei ohne Pause eine erkennbare Melodie pfeifen. Offene Challenge für alle Haushalts-Profis!'
+    },
+    {
+      id: 'k2_pflanze',
+      title: 'Ernsthaftester 30-Sekunden-Wetterbericht für eine Zimmerpflanze im Wohnzimmer',
+      holder: 'Meteorologe:in Milo',
+      cat: 'Kreativ & Kurios',
+      value: '30 Sek. ohne zu lächeln',
+      mode: 'exklusiv',
+      curated: true,
+      date: '01.01.2027',
+      proofUrl: '',
+      desc: 'Mit seriöser Tagesschau-Stimme der eigenen Topfpflanze die exakten Aussichten für Luftfeuchtigkeit, Heizungsluft und Giess-Wahrscheinlichkeit verkünden – komplett ohne zu schmunzeln.'
+    }
+  ];
+
+  const IDEAS = [
+    { t: 'Einbeinig ein Stück Pizza essen ohne zu kleckern', c: 'Kulinarik & Genuss', v: '1 Stück in 55 Sek.', d: 'Auf dem linken oder rechten Bein balancieren, während ein ganzes Stück Pizza genussvoll verspeist wird.' },
+    { t: 'Drei Äpfel auf einem Kochbuch stapeln und dabei 5 Sekunden lächeln', c: 'Alltag & Geschick', v: '3 Äpfel · 5 Sek.', d: 'Ganz ohne Klebstoff oder Tricks drei runde Äpfel übereinander balancieren.' },
+    { t: 'Einen kurzen Gedicht-Vierzeiler mit einem Löffel auf der Nasenspitze aufsagen', c: 'Balance & Bewegung', v: '4 Zeilen fehlerfrei', d: 'Löffel an der Nase anbringen und mit ruhiger Stimme reimen, ohne dass er herunterfällt.' },
+    { t: 'Eine ganze Tasse Tee mit der schwachen Hand im Stehen perfekt einschenken', c: 'Alltag & Geschick', v: '0 Tropfen daneben', d: 'Mit der ungewohnten Hand stilvoll einschenken und wie im Fünf-Sterne-Hotel servieren.' }
+  ];
+
+  let localRecords = [];
+  let selectedMode = 'challenge';
+  let lastAiSuggestion = '';
+  let lastApproved = false;
+
+  try {
+    const sv = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (Array.isArray(sv)) localRecords = sv;
+  } catch (e) {}
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('act', p.id === 'tab-' + tabName));
+    if (tabName === 'book') renderBook();
+  }
+  document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.getElementById('btnQuickNew').addEventListener('click', () => {
+    document.getElementById('challengeBanner').style.display = 'none';
+    switchTab('new');
+  });
+
+  function setMode(m) {
+    selectedMode = m;
+    document.getElementById('optChallenge').className = 'mode-opt' + (m === 'challenge' ? ' sel' : '');
+    document.getElementById('optExklusiv').className = 'mode-opt' + (m === 'exklusiv' ? ' sel-gold' : '');
+  }
+  document.getElementById('optChallenge').addEventListener('click', () => setMode('challenge'));
+  document.getElementById('optExklusiv').addEventListener('click', () => setMode('exklusiv'));
+
+  function updateCount() {
+    document.getElementById('recCount').textContent = String(CURATED_RECORDS.length + localRecords.length);
+  }
+
+  function renderBook() {
+    updateCount();
+    const q = cleanCH(document.getElementById('searchInp').value).trim().toLowerCase();
+    const flt = document.getElementById('modeFilter').value;
+    const all = localRecords.concat(CURATED_RECORDS).filter(r => {
+      if (flt === 'challenge' && r.mode !== 'challenge') return false;
+      if (flt === 'exklusiv' && r.mode !== 'exklusiv') return false;
+      if (flt === 'local' && r.curated) return false;
+      if (q && !(r.title + ' ' + r.desc + ' ' + r.holder + ' ' + r.cat).toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const list = document.getElementById('recordsList');
+    list.innerHTML = '';
+    if (!all.length) {
+      list.innerHTML = '<div class="card"><span class="sub">Keine passenden Rekorde gefunden. Erfinde einfach selbst den ersten!</span></div>';
+      return;
+    }
+
+    all.forEach(r => {
+      const card = document.createElement('div');
+      card.className = 'rec-card ' + (r.curated ? r.mode : 'local');
+      const modeBadge = r.mode === 'challenge'
+        ? '<span class="badge b-chal">⚡ Offene Challenge</span>'
+        : '<span class="badge b-excl">💎 Exklusiv-Unikat</span>';
+      const locBadge = r.curated ? '' : ' <span class="badge b-loc">✦ Eigener Eintrag</span>';
+      const proofHtml = (r.proofUrl && /^https?:\/\//i.test(r.proofUrl))
+        ? '<a href="' + encodeURI(r.proofUrl) + '" target="_blank" rel="noopener noreferrer" class="btn" style="padding:5px 10px;font-size:0.82rem">🔗 Beweis ansehen ↗</a>'
+        : '<span style="font-size:0.8rem;color:var(--muted)">Beweis-Link: Muster-Eintrag</span>';
+      const chalBtn = r.mode === 'challenge'
+        ? '<button type="button" class="btn btn-primary" style="padding:5px 10px;font-size:0.82rem" data-chal="' + r.id + '">⚡ Diesen Rekord überbieten</button>'
+        : '';
+
+      card.innerHTML =
+        '<div class="rec-head"><span class="rec-title">' + cleanCH(r.title) + '</span><div>' + modeBadge + locBadge + '</div></div>' +
+        '<div style="font-size:0.9rem"><b>Leistung:</b> ' + cleanCH(r.value) + ' · <b>Kategorie:</b> ' + cleanCH(r.cat) + '</div>' +
+        '<div style="font-size:0.9rem;color:#334155">' + cleanCH(r.desc) + '</div>' +
+        '<div class="row" style="justify-content:space-between;margin-top:3px">' +
+          '<span style="font-size:0.82rem;color:var(--muted)">Rekordhaltend: <b>' + cleanCH(r.holder) + '</b> · ' + (r.date || '') + '</span>' +
+          '<div class="row">' + proofHtml + chalBtn + '</div>' +
+        '</div>';
+      list.appendChild(card);
+    });
+
+    list.querySelectorAll('[data-chal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = localRecords.concat(CURATED_RECORDS).find(x => x.id === btn.dataset.chal);
+        if (!target) return;
+        document.getElementById('recTitle').value = cleanCH(target.title);
+        document.getElementById('recCat').value = target.cat;
+        document.getElementById('recDesc').value = 'Herausforderung an ' + cleanCH(target.holder) + ' (bisherige Bestmarke: ' + cleanCH(target.value) + '). Mein neuer Versuch: ';
+        document.getElementById('recValue').value = '';
+        setMode('challenge');
+        const ban = document.getElementById('challengeBanner');
+        ban.style.display = 'block';
+        ban.innerHTML = '<b>⚡ Challenge angenommen:</b> Du forderst den Rekord «' + cleanCH(target.title) + '» (aktuell: ' + cleanCH(target.value) + ' von ' + cleanCH(target.holder) + ') heraus!';
+        switchTab('new');
+      });
+    });
+  }
+
+  document.getElementById('searchInp').addEventListener('input', renderBook);
+  document.getElementById('modeFilter').addEventListener('change', renderBook);
+
+  document.getElementById('btnInspire').addEventListener('click', () => {
+    const pick = IDEAS[Math.floor(Math.random() * IDEAS.length)];
+    document.getElementById('recTitle').value = pick.t;
+    document.getElementById('recCat').value = pick.c;
+    document.getElementById('recValue').value = pick.v;
+    document.getElementById('recDesc').value = pick.d;
+  });
+
+  document.getElementById('btnClearForm').addEventListener('click', () => {
+    ['recTitle', 'recHolder', 'recValue', 'recDesc', 'recProof'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('chkRights').checked = false;
+    document.getElementById('aiBox').style.display = 'none';
+    document.getElementById('challengeBanner').style.display = 'none';
+    lastApproved = false;
+  });
+
+  async function askWorker(sys, msg) {
+    const body = JSON.stringify({ system: cleanCH(sys), messages: [{ role: 'user', content: cleanCH(msg) }] });
+    for (let i = 1; i <= 4; i++) {
+      try {
+        const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        let t = await r.text();
+        try { const j = JSON.parse(t); if (j && j.error) throw new Error('OVERLOAD'); t = j.reply || j.text || t; } catch (pe) { if (pe.message === 'OVERLOAD') throw pe; }
+        if (/"status"\s*:\s*"UNAVAILABLE"|"code"\s*:\s*503/i.test(t)) throw new Error('OVERLOAD');
+        return cleanCH(t).trim();
+      } catch (e) {
+        if (i === 4) throw new Error(e.message === 'OVERLOAD' ? 'KI ist kurz ausgelastet – bitte in 5 Sekunden nochmals klicken.' : e.message);
+        await new Promise(res => setTimeout(res, i * 1500));
+      }
+    }
+  }
+
+  document.getElementById('btnCheckAi').addEventListener('click', async () => {
+    const title = cleanCH(document.getElementById('recTitle').value).trim();
+    const val = cleanCH(document.getElementById('recValue').value).trim();
+    const desc = cleanCH(document.getElementById('recDesc').value).trim();
+    const proof = document.getElementById('recProof').value.trim();
+    if (title.length < 6 || !val) return alert('Bitte gib mindestens einen Rekord-Titel und deine erreichte Leistung ein.');
+    if (proof && !/^https?:\/\//i.test(proof)) return alert('Der Beweis-Link muss mit https:// beginnen (z. B. ein Instagram-Link).');
+    if (proof && !document.getElementById('chkRights').checked) return alert('Bitte bestätige kurz die Rechte- & Sicherheits-Checkbox für deinen Beweis-Link.');
+
+    const box = document.getElementById('aiBox');
+    const tipBox = document.getElementById('aiTipBox');
+    const actRow = document.getElementById('aiApproveActions');
+    box.className = 'ai-box'; box.style.display = 'flex';
+    tipBox.style.display = 'none'; actRow.style.display = 'none';
+    lastApproved = false;
+    document.getElementById('aiTitle').textContent = 'K2-Rekord-Kommission prüft deinen Vorschlag ...';
+    document.getElementById('aiBadge').textContent = 'Prüfung';
+    document.getElementById('aiText').textContent = '';
+
+    const existingList = localRecords.concat(CURATED_RECORDS).map(r => r.title).join(' | ');
+    const sys = 'Du bist die augenzwinkernde, wohlwollende Prüf-Kommission der «K2-WELTREKORDE» (ka-2.art – gleich nach der Elite die Besten). Regeln: Schweizer Hochdeutsch (immer ss), Du-Form ohne Begrüssung, gendergerecht (Spielende, Rekordhaltende). Prüfe den eingereichten Rekord nach 4 Kriterien: 1) Sicherheit & Kodex (KEINE Gefahr, kein Luftanhalten unter Wasser, kein Verletzungsrisiko, kein Rassismus/Sexismus/Ausgrenzung). 2) Existenz-Check: Gibt es diesen Rekord vermutlich schon als offiziellen Eintrag (z. B. Guinness World Records) oder in unserer Liste [' + existingList + ']? 3) Exklusivitäts-Check: Wenn modus="exklusiv", ist der Rekord wirklich originell und spezifisch genug, sodass keine allgemeine Kategorie blockiert wird (z. B. «3 Äpfel stapeln» wäre zu allgemein für exklusiv)? 4) Humorvolle Würdigung. Antworte NUR als JSON ohne Backticks: {"approved":true,"statusLabel":"K2-Gipfel freigegeben","comment":"2-3 charmante, konkrete Sätze zur Prüfung","suggestedTitle":""} (Setze approved:false bei Gefahr, Kodex-Verstoss, offensichtlichem Standard-Guinness-Rekord oder zu allgemeinem Exklusiv-Wunsch – und liefere bei zu allgemeinem Wunsch in suggestedTitle eine charmant zugespitzte Alternative).';
+
+    try {
+      const raw = await askWorker(sys, 'Titel: ' + title + '\nLeistung: ' + val + '\nModus: ' + selectedMode + '\nBeschreibung: ' + desc);
+      const d = JSON.parse(raw.replace(/```json|```/gi, '').match(/\{[\s\S]*\}/)[0]);
+      document.getElementById('aiBadge').textContent = cleanCH(d.statusLabel || (d.approved ? 'Freigegeben' : 'Hinweis'));
+      document.getElementById('aiText').textContent = cleanCH(d.comment || '');
+      lastAiSuggestion = cleanCH(d.suggestedTitle || '').trim();
+      if (lastAiSuggestion) {
+        document.getElementById('aiSuggestion').textContent = lastAiSuggestion;
+        tipBox.style.display = 'block';
+      }
+      if (d.approved) {
+        lastApproved = true;
+        box.classList.add('ok');
+        document.getElementById('aiTitle').textContent = '✓ K2-Kommission gibt grünes Licht!';
+        actRow.style.display = 'flex';
+      } else {
+        box.classList.add('warn');
+        document.getElementById('aiTitle').textContent = '🏔️ Rückmeldung der K2-Kommission';
+      }
+    } catch (e) {
+      box.classList.add('warn');
+      document.getElementById('aiTitle').textContent = 'Hinweis';
+      document.getElementById('aiText').textContent = cleanCH(e.message);
+    }
+  });
+
+  document.getElementById('btnApplySugg').addEventListener('click', () => {
+    if (lastAiSuggestion) {
+      document.getElementById('recTitle').value = lastAiSuggestion;
+      document.getElementById('aiTipBox').style.display = 'none';
+    }
+  });
+
+  function collectCurrentEntry() {
+    return {
+      id: 'loc_' + Date.now(),
+      title: cleanCH(document.getElementById('recTitle').value).trim(),
+      holder: cleanCH(document.getElementById('recHolder').value).trim() || 'Anonyme K2-Gipfelstürmende',
+      cat: document.getElementById('recCat').value,
+      value: cleanCH(document.getElementById('recValue').value).trim(),
+      desc: cleanCH(document.getElementById('recDesc').value).trim(),
+      mode: selectedMode,
+      proofUrl: document.getElementById('recProof').value.trim(),
+      curated: false,
+      date: new Date().toLocaleDateString('de-CH')
+    };
+  }
+
+  document.getElementById('btnSaveRecord').addEventListener('click', () => {
+    if (!lastApproved) return;
+    const entry = collectCurrentEntry();
+    localRecords.unshift(entry);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(localRecords.slice(0, 80))); } catch (e) {}
+    document.getElementById('btnSaveRecord').textContent = '✓ Im Rekordbuch gespeichert!';
+    setTimeout(() => {
+      document.getElementById('btnSaveRecord').textContent = '🏆 Ins Rekordbuch eintragen';
+      switchTab('book');
+    }, 900);
+  });
+
+  document.getElementById('btnCert').addEventListener('click', () => {
+    const e = collectCurrentEntry();
+    const c = document.createElement('canvas'); c.width = 1200; c.height = 800;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = '#b45309'; ctx.lineWidth = 10; ctx.strokeRect(26, 26, c.width - 52, c.height - 52);
+    ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2; ctx.strokeRect(42, 42, c.width - 84, c.height - 84);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#b45309'; ctx.font = 'bold 22px system-ui, sans-serif';
+    ctx.fillText('KA-2.ART · K2-WELTREKORDE · GLEICH NACH DER ELITE DIE BESTEN', c.width / 2, 108);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 48px Georgia, serif';
+    ctx.fillText('REKORD-URKUNDE', c.width / 2, 178);
+
+    ctx.fillStyle = '#475569'; ctx.font = '22px system-ui, sans-serif';
+    ctx.fillText('Hiermit wird augenzwinkernd bestätigt, dass', c.width / 2, 245);
+    ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 40px system-ui, sans-serif';
+    ctx.fillText(e.holder, c.width / 2, 305);
+
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 28px Georgia, serif';
+    const words = ('«' + e.title + '»').split(/\s+/);
+    let line = '', y = 385;
+    words.forEach(w => {
+      const test = line ? (line + ' ' + w) : w;
+      if (ctx.measureText(test).width > 980 && line) { ctx.fillText(line, c.width / 2, y); line = w; y += 40; }
+      else line = test;
+    });
+    if (line) ctx.fillText(line, c.width / 2, y);
+
+    ctx.fillStyle = '#15803d'; ctx.font = 'bold 26px system-ui, sans-serif';
+    ctx.fillText('Bestmarke: ' + e.value + '   ·   ' + (e.mode === 'challenge' ? 'OFFENE CHALLENGE' : 'EXKLUSIV-UNIKAT'), c.width / 2, 540);
+
+    ctx.fillStyle = '#475569'; ctx.font = '19px system-ui, sans-serif';
+    ctx.fillText('Kategorie: ' + e.cat + '   ·   Datum: ' + e.date, c.width / 2, 605);
+    ctx.fillStyle = '#92400e'; ctx.font = 'italic 18px Georgia, serif';
+    ctx.fillText('«Zeige deine Fähigkeiten, aber nimm es nicht allzu ernst.» — ka-2.art & protagonistar.ch', c.width / 2, 705);
+
+    const a = document.createElement('a');
+    a.href = c.toDataURL('image/png');
+    a.download = 'k2-weltrekord-urkunde.png';
+    a.click();
+  });
+
+  document.getElementById('btnSubmitAll').addEventListener('click', () => {
+    const fb = document.getElementById('submitFeedback');
+    if (!localRecords.length) {
+      fb.textContent = 'Du hast noch keine eigenen Rekorde eingetragen. Melde zuerst im Tab «Rekord anmelden» einen Vorschlag an.';
+      return;
+    }
+    const txt = localRecords.map(r =>
+      'K2-REKORD: ' + r.title + '\nVON: ' + r.holder + '\nLEISTUNG: ' + r.value +
+      '\nMODUS: ' + (r.mode === 'challenge' ? 'Offene Challenge' : 'Exklusiv-Unikat') +
+      '\nKATEGORIE: ' + r.cat + '\nBEWEIS-LINK: ' + (r.proofUrl || '(noch offen)') +
+      '\nBESCHREIBUNG: ' + r.desc
+    ).join('\n\n---\n\n');
+    navigator.clipboard.writeText(txt).catch(() => {});
+    fb.textContent = '✓ Deine ' + localRecords.length + ' Rekord-Meldung(en) wurden kopiert! Du kannst sie jetzt per E-Mail oder Nachricht zur Aufnahme ins öffentliche K2-Rekordbuch senden.';
+  });
+
+  renderBook();
+})();
+</script>
+</body>
+</html>
