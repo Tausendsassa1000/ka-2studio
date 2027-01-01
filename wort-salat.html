@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>WORT-SALAT & Flexi-pedia – Das kreative Begriffs-Spiel | ka-2.art</title>
+<meta name="description" content="Erfinde in 30 Sekunden den «wahren» Ursprung zusammengesetzter Wörter, spiele mit der Gruppe oder der KI-Jury und sammle Perlen in Flexi-pedia.">
+<style>
+:root {
+  --bg: #f1f5f9; --card: #ffffff; --soft: #f8fafc; --line: #cbd5e1;
+  --text: #0f172a; --muted: #475569; --primary: #2563eb; --primary-d: #1d4ed8;
+  --ok: #15803d; --warn: #b45309; --danger: #b91c1c; --gold: #d97706;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; min-height: 100dvh;
+  background: var(--bg); color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  line-height: 1.5; touch-action: pan-y;
+}
+#gameRoot {
+  max-width: 960px; width: 100%; margin: 8px auto; padding: 16px;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+  display: flex; flex-direction: column; gap: 12px;
+}
+@media (max-width: 600px) {
+  #gameRoot { margin: 0; border-radius: 0; border-left: none; border-right: none; padding: 12px 10px 24px; }
+}
+.ka2-bar {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: 8px; padding-bottom: 10px; border-bottom: 1.5px solid #e2e8f0;
+}
+.ka2-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; color: var(--muted); }
+.nav-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab-btn, .btn {
+  appearance: none; border: 1.5px solid var(--line); background: var(--soft); color: var(--text);
+  padding: 8px 13px; border-radius: 9px; font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.tab-btn:hover, .btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+.tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover:not(:disabled) { background: var(--primary-d); color: #fff; }
+.btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+.btn-ok:hover:not(:disabled) { background: #166534; color: #fff; }
+.btn-warn { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+.btn-rec { background: #fee2e2; color: #991b1b; border-color: #ef4444; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+header h1 { margin: 0; font-size: clamp(1.4rem, 4vw, 1.85rem); color: var(--text); letter-spacing: -0.02em; }
+header h1 span { color: var(--primary); }
+.sub { color: var(--muted); font-size: 0.9rem; margin-top: 3px; }
+.panel { display: none; flex-direction: column; gap: 12px; }
+.panel.act { display: flex; }
+.card {
+  background: var(--soft); border: 1.5px solid #e2e8f0; border-radius: 12px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 10px; }
+label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+input[type="text"], select, textarea {
+  width: 100%; padding: 9px 11px; border: 1.5px solid var(--line); border-radius: 8px;
+  background: #fff; color: var(--text); font: inherit; font-size: 16px;
+}
+@media (min-width: 601px) { input[type="text"], select, textarea { font-size: 0.94rem; } }
+textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.word-stage {
+  background: linear-gradient(135deg, #eff6ff, #f8fafc); border: 2px solid #93c5fd;
+  border-radius: 14px; padding: 18px 14px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.word-big { font-size: clamp(1.7rem, 6vw, 2.5rem); font-weight: 900; color: #1e3a8a; letter-spacing: 0.02em; }
+.word-split { font-size: 0.92rem; color: var(--muted); font-weight: 600; }
+.timer-pill {
+  font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums;
+  padding: 4px 16px; border-radius: 99px; background: #fff; border: 1.5px solid var(--line); color: var(--text);
+}
+.timer-pill.low { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+.score-strip { display: flex; flex-wrap: wrap; gap: 7px; }
+.score-chip {
+  padding: 6px 12px; border-radius: 99px; background: #e2e8f0; color: var(--text);
+  font-size: 0.86rem; font-weight: 600; border: 1.5px solid transparent; cursor: pointer;
+}
+.score-chip.active { background: #dbeafe; border-color: var(--primary); color: #1e3a8a; font-weight: 800; }
+.pts-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pt-btn {
+  min-width: 44px; padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--line);
+  background: #fff; color: var(--text); font-weight: 800; cursor: pointer;
+}
+.pt-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+.ai-box {
+  background: #ffffff; border: 1.5px solid #93c5fd; border-left: 5px solid var(--primary);
+  border-radius: 10px; padding: 12px 14px; display: none; flex-direction: column; gap: 8px;
+}
+.ai-box.warn { border-color: #f59e0b; border-left-color: #b45309; background: #fffbeb; }
+.lex-card {
+  background: #fff; border: 1.5px solid #e2e8f0; border-left: 5px solid var(--primary);
+  border-radius: 11px; padding: 13px 15px; display: flex; flex-direction: column; gap: 6px;
+}
+.lex-card.local { border-left-color: var(--ok); }
+.lex-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+.lex-title { font-size: 1.12rem; font-weight: 800; color: #0f172a; }
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 0.76rem;
+  font-weight: 700; background: #e2e8f0; color: #334155;
+}
+.badge-ok { background: #dcfce7; color: #166534; }
+.badge-blue { background: #dbeafe; color: #1e40af; }
+.kodex-note {
+  font-size: 0.84rem; color: var(--muted); background: #f1f5f9;
+  border-radius: 9px; padding: 10px 12px; border: 1px solid #cbd5e1;
+}
+.kodex-note a { color: var(--primary); font-weight: 700; text-decoration: none; }
+.kodex-note a:hover { text-decoration: underline; }
+.status-msg { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="gameRoot">
+  <div class="ka2-bar">
+    <div class="ka2-brand">
+      <svg width="44" height="19" viewBox="0 0 220 95" aria-label="KA2 Logo" style="display:block;flex-shrink:0;border-radius:50%;overflow:hidden;background:#4f4f4f;">
+        <rect x="42" y="0" width="52" height="95" fill="#0068b7"/>
+        <polygon points="42,50 86,95 42,95" fill="#00b4ed"/>
+        <polygon points="88,28 122,74 88,74" fill="#39a935"/>
+        <rect x="88" y="74" width="54" height="21" fill="#ffed00"/>
+        <polygon points="62,0 185,0 185,74 118,74" fill="#e30613"/>
+        <polygon points="164,0 185,0 185,74 176,74" fill="#ea5b0c"/>
+        <polygon points="142,74 185,74 172,95 142,95" fill="#e6007e"/>
+        <path d="M36,0 H47 V45 L88,0 H103 L61,46 L104,95 H89 L47,48 V95 H36 Z" fill="#2d2d2d"/>
+        <path d="M111,0 H123 L156,95 H144 L136,72 H98 L90,95 H78 Z M102,62 H132 L117,17 Z" fill="#2d2d2d"/>
+        <path d="M138,26 C138,10 150,2 164,2 C178,2 187,11 187,25 C187,39 177,48 161,61 L148,72 H187 V83 H134 V73 L153,56 C168,43 175,36 175,25 C175,17 170,12 163,12 C155,12 150,18 150,27 Z" fill="#2d2d2d"/>
+      </svg>
+      <span>ka-2.art · Wort-Salat</span>
+    </div>
+    <div class="nav-tabs">
+      <button type="button" class="tab-btn active" data-tab="play">🎲 Spiel</button>
+      <button type="button" class="tab-btn" data-tab="lex">📖 Flexi-pedia (<span id="lexCount">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="prize">🎁 Wunschspiel</button>
+      <button type="button" class="tab-btn" id="sndBtn" title="Signalton umschalten">♪ Ton</button>
+    </div>
+  </div>
+
+  <header>
+    <h1>WORT-<span>SALAT</span> <span style="font-size:0.58em;color:var(--muted);font-weight:600">&amp; Flexi-pedia</span></h1>
+    <div class="sub">30 Sekunden Vorbereitungszeit – erkläre den «wirklichen» Ursprung eines Begriffs. Am Tisch in der Runde oder mit KI-Jury &amp; Lexikon-Aufnahme.</div>
+  </header>
+
+  <!-- TAB 1: SPIEL -->
+  <section id="tab-play" class="panel act">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <strong>1. Spielende &amp; Punktestand</strong>
+        <button type="button" class="btn" id="toggleSetupBtn" style="padding:5px 10px;font-size:0.82rem">✎ Runde anpassen</button>
+      </div>
+      <div id="setupBox" class="grid2" style="display:none">
+        <div>
+          <label for="playerCount">Anzahl Spielende (1–8)</label>
+          <select id="playerCount">
+            <option value="1">1 Person (Solo / KI-Jury)</option>
+            <option value="2" selected>2 Spielende</option>
+            <option value="3">3 Spielende</option>
+            <option value="4">4 Spielende</option>
+            <option value="5">5 Spielende</option>
+            <option value="6">6 Spielende</option>
+            <option value="7">7 Spielende</option>
+            <option value="8">8 Spielende</option>
+          </select>
+        </div>
+        <div>
+          <label>Namen / Pseudonyme der Spielenden</label>
+          <div id="playerInputs" class="grid2" style="gap:6px"></div>
+        </div>
+      </div>
+      <div class="score-strip" id="scoreStrip"></div>
+    </div>
+
+    <div class="word-stage">
+      <span class="badge badge-blue" id="turnBadge">Am Zug: Spielende Person 1</span>
+      <div class="word-big" id="curWord">Kopf-Salat</div>
+      <div class="word-split" id="curHint">Nimm beide Wortteile wörtlich: Was geschah damals wirklich?</div>
+      <div class="row" style="justify-content:center;margin-top:4px">
+        <span class="timer-pill" id="timerDisplay">00:30</span>
+        <button type="button" class="btn btn-primary" id="timerBtn">▶ 30 Sek. starten</button>
+        <button type="button" class="btn" id="newWordBtn">🎲 Neues Wort</button>
+        <button type="button" class="btn btn-warn" id="mixWordBtn" title="Zwei zufällige Wortteile frisch kombinieren">✦ Wort-Mixer</button>
+      </div>
+      <div class="row" style="justify-content:center;width:100%;max-width:440px;margin-top:4px">
+        <input type="text" id="customWordInp" placeholder="Oder eigenes Wort eingeben (z. B. Zahn-Rad)..." style="flex:1;padding:6px 10px;font-size:0.86rem">
+        <button type="button" class="btn" id="useCustomBtn" style="padding:6px 11px;font-size:0.84rem">Übernehmen</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <strong>2. Erklärung festhalten (optional – für KI-Jury &amp; Flexi-pedia)</strong>
+        <button type="button" class="btn" id="micBtn">🎤 Einsprechen</button>
+      </div>
+      <div class="sub" style="margin:0;font-size:0.84rem">
+        Am Tisch einfach frei erzählen und Anschlussfragen der Zuhörenden beantworten. Für die KI-Empfehlung oder einen Eintrag in <b>Flexi-pedia</b> kannst du deine Erklärung direkt einsprechen oder eintippen:
+      </div>
+      <textarea id="storyInput" placeholder="Erkläre Herkunft, Bedeutung, Folgen – oder weshalb die wahre Geschichte jahrhundertelang unterdrückt wurde ..."></textarea>
+      <div class="row" style="justify-content:space-between">
+        <div class="row">
+          <button type="button" class="btn btn-primary" id="aiJudgeBtn">✨ KI-Empfehlung &amp; Flexi-pedia-Prüfung</button>
+          <button type="button" class="btn" id="clearStoryBtn">↺ Feld leeren</button>
+        </div>
+        <span id="micStatus" class="status-msg"></span>
+      </div>
+
+      <div id="aiResultBox" class="ai-box">
+        <div class="row" style="justify-content:space-between">
+          <strong id="aiVerdictTitle">KI-Empfehlung</strong>
+          <span class="badge badge-blue" id="aiPtsBadge">–</span>
+        </div>
+        <div id="aiFeedbackTxt" style="font-size:0.92rem"></div>
+        <div id="aiPolishedWrap" style="display:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:4px">Vorschlag für Flexi-pedia (geprüft &amp; geglättet):</div>
+          <div id="aiPolishedTxt" style="font-size:0.92rem"></div>
+          <div class="row" style="margin-top:8px">
+            <button type="button" class="btn btn-ok" id="saveFlexiBtn">📖 In Flexi-pedia aufnehmen</button>
+            <button type="button" class="btn" id="applyAiPtsBtn">✓ Empfohlene Punkte gutschreiben</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <strong>3. Gruppen-Wertung &amp; nächster Zug</strong>
+        <span class="status-msg" id="roundInfo">Klicke auf die erreichten Punkte (1–5)</span>
+      </div>
+      <div class="pts-row">
+        <span style="font-size:0.88rem;font-weight:600;color:var(--muted)">Punkte gutschreiben:</span>
+        <button type="button" class="pt-btn" data-pts="1">+1</button>
+        <button type="button" class="pt-btn" data-pts="2">+2</button>
+        <button type="button" class="pt-btn" data-pts="3">+3</button>
+        <button type="button" class="pt-btn" data-pts="4">+4</button>
+        <button type="button" class="pt-btn" data-pts="5">+5</button>
+        <button type="button" class="btn" id="nextPlayerBtn" style="margin-left:auto">Nächste Person ▶</button>
+      </div>
+    </div>
+
+    <div class="kodex-note">
+      <b>Werte-Rahmen:</b> Alle Beiträge für <i>Flexi-pedia</i> orientieren sich am wohlwollenden Kodex von <a href="https://protagonistar.ch" target="_blank" rel="noopener">protagonistar.ch ↗</a> – humorvoll, respektvoll und frei von Ausgrenzung, Rassismus oder Sexismus.
+    </div>
+  </section>
+
+  <!-- TAB 2: FLEXI-PEDIA -->
+  <section id="tab-lex" class="panel">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <strong style="font-size:1.05rem">📖 Flexi-pedia · Das Lexikon der wahren Begriffe</strong>
+          <div class="sub">Kuratiertes Start-Wissen und deine lokal gesicherten Beiträge. Vor der weltweiten Veröffentlichung wird jeder eingereichte Eintrag wie bei Wikipedia geprüft.</div>
+        </div>
+      </div>
+      <div class="row">
+        <input type="text" id="lexSearch" placeholder="Begriff oder Text in Flexi-pedia durchsuchen..." style="flex:1;min-width:200px">
+        <select id="lexFilter" style="width:auto">
+          <option value="all">Alle Einträge</option>
+          <option value="curated">Kuratiert (Startbestand)</option>
+          <option value="local">Eigene Beiträge</option>
+        </select>
+        <button type="button" class="btn btn-primary" id="submitLexBtn">✉ Eigene Beiträge einreichen</button>
+      </div>
+      <div id="submitMsg" class="status-msg"></div>
+    </div>
+    <div id="lexList" style="display:flex;flex-direction:column;gap:10px"></div>
+  </section>
+
+  <!-- TAB 3: WUNSCHSPIEL / CHALLENGE -->
+  <section id="tab-prize" class="panel">
+    <div class="card">
+      <strong style="font-size:1.08rem">🎁 Gewinn-Aktion: Dein persönliches Wunschspiel</strong>
+      <p style="margin:0;font-size:0.94rem">
+        Wer regelmässig bei unseren Wort-Salat-Challenges mitspielt und kreative Beiträge für <b>Flexi-pedia</b> einreicht, nimmt an der Verlosung eines <b>massgeschneiderten persönlichen Spiels</b> teil – individuell entworfen für dich, deinen Freundeskreis, deinen Verein oder als Überraschung.
+      </p>
+      <p style="margin:0;font-size:0.94rem">
+        Du möchtest nicht auf das Los warten? Auf <a href="https://ka-2.art" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700">ka-2.art ↗</a> entsteht unser eigenes Wunschspiel-Formular – inklusive fairer Gegenleistung, die nicht zwingend aus Geld bestehen muss.
+      </p>
+      <div class="row" style="margin-top:4px">
+        <a href="wunschspiel.html" class="btn btn-primary">✦ Zum Wunschspiel-Formular →</a>
+        <a href="https://protagonistar.ch" target="_blank" rel="noopener" class="btn">ⓘ Über den Protagonistar-Kodex ↗</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  const WORKER_URL = ['https:/', 'prota-ai.stephan-mayenknecht.workers.dev'].join('/');
+  const LEX_STORAGE_KEY = 'ka2_flexipedia_v1';
+  const WORD_CACHE_KEY = 'ka2_wortsalat_aiwords_v1';
+  const HIST_PREFIX = 'ka2_wortsalat_hist_';
+  const cleanCH = s => (s || '').replace(/\u00df/g, 'ss');
+  const normWord = w => cleanCH(w || '').toLowerCase().replace(/[^a-z0-9äöü]/g, '');
+
+  const WORD_LIST = [
+    'Kopf-Salat', 'Haupt-Wort', 'Ohr-Wurm', 'Lampen-Fieber', 'Esels-Brücke',
+    'Bauch-Gefühl', 'Augen-Blick', 'Schlüssel-Erlebnis', 'Gedanken-Gang',
+    'Luft-Schloss', 'Zeit-Geist', 'Herz-Blut', 'Wort-Schatz', 'Draht-Esel',
+    'Buch-Stabe', 'Sonnen-Stich', 'Feder-Ball', 'Hand-Schuh', 'Tag-Traum',
+    'Zahn-Rad', 'Ohr-Feige', 'Butter-Fliege', 'Stein-Reich', 'Bauch-Landung',
+    'Mond-Schein', 'Wasser-Hahn', 'Schnee-Ball', 'Brillen-Schlange',
+    'Feuer-Zeug', 'Kopf-Nuss', 'Bauch-Laden', 'Netz-Werk', 'Holz-Weg',
+    'Stern-Stunde', 'Papier-Tiger', 'Katzen-Jammer', 'Faden-Scheinig',
+    'Finger-Hut', 'Lauf-Bahn', 'Sprung-Brett', 'Wort-Bruch', 'Floh-Markt',
+    'Glücks-Pilz', 'Stroh-Mann', 'Tisch-Bein', 'Sand-Kasten', 'Kabel-Salat'
+  ];
+
+  const MIX_LEFT = [
+    'Wolken', 'Kaffee', 'Schatten', 'Tasten', 'Löffel', 'Stiefel', 'Flüster',
+    'Zirkus', 'Spiegel', 'Taschen', 'Kissen', 'Donner', 'Pinsel', 'Schlüssel',
+    'Mond', 'Kopf', 'Ohr', 'Bauch', 'Sonnen', 'Papier'
+  ];
+  const MIX_RIGHT = [
+    'Kompass', 'Salat', 'Brücke', 'Fieber', 'Wurm', 'Orchester', 'Waage',
+    'Schloss', 'Mühle', 'Bremse', 'Wächter', 'Teppich', 'Hahn', 'Tiger',
+    'Stunde', 'Werk', 'Schatz', 'Nuss', 'Hut', 'Faden'
+  ];
+
+  const CURATED_LEX = [
+    {
+      id: 'cur_hauptwort',
+      word: 'Haupt-Wort',
+      author: 'Stephan · Redaktion',
+      curated: true,
+      text: '1763, während der grossen Papier-Krise, begannen viele Menschen sich wichtige Informationen auf den Körper zu schreiben. Je nach Thema wurden spezielle Körperteile zugeordnet, was auch später zum Tattoo-Kult führte. Der Kopf – das Haupt – war für öffentliche, wichtige Mitteilungen bestimmt. Besonders im Gesichtsfeld wurden Aussagen über sich und Aufforderungen an andere platziert. Daraus entstand der Begriff «wie ein offenes Buch», was später von Face-Book übernommen wurde. Sprüche wie «das steht dir ins Gesicht geschrieben» oder «schreib dir das hinter die Ohren» sind Überlieferungen aus jener Zeit. Analphabet:innen formten aus Daumen und Zeigefinger ein L für «lernend», als Entschuldigung, keine Nachrichten schreiben zu können. Übrigens: Hinter die Ohren schrieb man nicht (wie heute behauptet) Dinge, die man sich merken wollte, sondern im Gegenteil streng gehütete Geheimnisse, da sie selbst der eigenen Person im Spiegel verborgen blieben. Damit auch keine anderen die Texte lesen konnten, wurden tiefsitzende Hüte getragen, was den Begriff «gehütet» beziehungsweise «behütet» erklärt.'
+    },
+    {
+      id: 'cur_kopfsalat',
+      word: 'Kopf-Salat',
+      author: 'Flexi-pedia Beispiel',
+      curated: true,
+      text: 'Direkt im Anschluss an die Papier-Krise von 1763 entstanden die ersten öffentlichen Lese-Gärten. Wer zu viele Haupt-Worte gleichzeitig auf der Stirn trug, brachte die Lesenden völlig durcheinander. Die Gärtnerinnen und Gärtner nannten dieses Gedankendurcheinander «Kopf-Salat» – und züchteten als ironisches Denkmal ein rundes Blattgemüse, das aus lauter lose geschichteten Seiten besteht.'
+    },
+    {
+      id: 'cur_lampenfieber',
+      word: 'Lampen-Fieber',
+      author: 'Flexi-pedia Beispiel',
+      curated: true,
+      text: 'Im frühen Theater des 18. Jahrhunderts brannten am vorderen Bühnenrand Dutzende offene Öllampen. Weil die Schauspielenden vor dem Auftritt heimlich an den warmen Gehäusen ihre kalten Hände wärmten, stieg ihre Körpertemperatur kurz vor dem ersten Satz messbar an. Die Bühnenärztinnen sprachen deshalb sachlich vom «Lampen-Fieber» – erst später wurde das Zittern der Aufregung zugeschrieben.'
+    },
+    {
+      id: 'cur_eselsbruecke',
+      word: 'Esels-Brücke',
+      author: 'Flexi-pedia Beispiel',
+      curated: true,
+      text: 'Esel gelten zu Unrecht als stur – tatsächlich sind sie äusserst kluge Statiker. Im Mittelalter liess man vor der Freigabe jeder neuen Holzbrücke zuerst einen beladenen Esel darübergehen. Betrat er die Konstruktion ohne zu zögern, galt sie als sicher. Später übertrugen Studierende das Bild auf Merkhilfen, die selbst den klügsten Kopf zuverlässig über wackelige Prüfungsfragen tragen.'
+    }
+  ];
+
+  let soundOn = true, audioCtx = null;
+  let players = [{ name: 'Spielende Person 1', score: 0 }, { name: 'Spielende Person 2', score: 0 }];
+  let curIdx = 0, curWord = 'Kopf-Salat', lastAiPts = 0, lastAiPolished = '';
+  let timerSec = 30, timerInt = null, timerRunning = false;
+  let localLex = [], aiWordCache = [], aiWordsLoading = false;
+  const sessionUsedWords = new Set();
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(LEX_STORAGE_KEY) || '[]');
+    if (Array.isArray(saved)) localLex = saved;
+    const wc = JSON.parse(localStorage.getItem(WORD_CACHE_KEY) || '[]');
+    if (Array.isArray(wc)) aiWordCache = wc.filter(w => typeof w === 'string' && w.length >= 4);
+  } catch (e) {}
+
+  function isCustomName(nm) {
+    const s = (nm || '').trim();
+    return s.length > 0 && !/^(Spielende Person \d+|Solo-Gast|Person \d+)$/i.test(s);
+  }
+  function getPlayerWordHist(name) {
+    if (!isCustomName(name)) return new Set();
+    try {
+      const k = HIST_PREFIX + name.trim().toLowerCase().replace(/[^a-z0-9äöü]/g, '_');
+      const raw = localStorage.getItem(k);
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch (e) { return new Set(); }
+  }
+  function savePlayerWordHist(name, word) {
+    if (!isCustomName(name) || !word) return;
+    try {
+      const k = HIST_PREFIX + name.trim().toLowerCase().replace(/[^a-z0-9äöü]/g, '_');
+      const set = getPlayerWordHist(name);
+      set.add(normWord(word));
+      localStorage.setItem(k, JSON.stringify(Array.from(set).slice(-600)));
+    } catch (e) {}
+  }
+  function getCombinedUsedSet() {
+    const used = new Set(sessionUsedWords);
+    players.forEach(p => { getPlayerWordHist(p.name).forEach(w => used.add(w)); });
+    return used;
+  }
+  function markWordUsed(word) {
+    if (!word) return;
+    sessionUsedWords.add(normWord(word));
+    players.forEach(p => savePlayerWordHist(p.name, word));
+  }
+  async function fetchFreshWordsFromAi() {
+    if (aiWordsLoading) return [];
+    aiWordsLoading = true;
+    try {
+      const used = getCombinedUsedSet();
+      const known = WORD_LIST.concat(aiWordCache);
+      const avoid = known.slice(-30).join(', ');
+      const sys = 'Du lieferst kreative deutsche zusammengesetzte Hauptwörter (Komposita) mit Bindestrich für das Spiel WORT-SALAT. Regeln: Schweizer Hochdeutsch (immer ss), humorvoll, bildhaft, absolut respektvoll und frei von Diskriminierung oder Klischees. Vermeide diese Begriffe: [' + avoid + ']. Antworte AUSSCHLIESSLICH als JSON-Array mit 18 neuen Begriffen ohne Markdown, z. B. ["Stroh-Feuer","Kopf-Kino","Bären-Dienst"].';
+      const raw = await askWorker(sys, 'Generiere 18 frische, alltagsnahe Komposita mit Bindestrich.');
+      const match = String(raw).match(/\[[\s\S]*\]/);
+      if (match) {
+        const parsed = JSON.parse(match[0])
+          .map(w => cleanCH(String(w || '')).trim())
+          .filter(w => w.length >= 5 && w.length <= 28 && w.includes('-') && !used.has(normWord(w)) && !known.some(k => normWord(k) === normWord(w)));
+        if (parsed.length) {
+          aiWordCache.push(...parsed);
+          try { localStorage.setItem(WORD_CACHE_KEY, JSON.stringify(aiWordCache.slice(-250))); } catch (e) {}
+          return parsed;
+        }
+      }
+    } catch (e) {} finally { aiWordsLoading = false; }
+    return [];
+  }
+  async function pickNextWord(playBeep) {
+    const used = getCombinedUsedSet();
+    let pool = WORD_LIST.concat(aiWordCache).filter(w => !used.has(normWord(w)));
+    if (pool.length < 8) fetchFreshWordsFromAi();
+    if (pool.length === 0) {
+      document.getElementById('curHint').textContent = 'Hole frische Begriffe aus dem Netz ...';
+      await fetchFreshWordsFromAi();
+      const usedNow = getCombinedUsedSet();
+      pool = WORD_LIST.concat(aiWordCache).filter(w => !usedNow.has(normWord(w)));
+    }
+    if (pool.length > 0) {
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      setWord(chosen, false);
+      if (playBeep) beep(523, 0.12);
+      return;
+    }
+    const l = MIX_LEFT[Math.floor(Math.random() * MIX_LEFT.length)];
+    const r = MIX_RIGHT[Math.floor(Math.random() * MIX_RIGHT.length)];
+    setWord(l + '-' + r, true);
+    if (playBeep) beep(659, 0.14);
+  }
+
+  function beep(freq, dur) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.value = freq || 587;
+      g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur || 0.22));
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + (dur || 0.24));
+    } catch (e) {}
+  }
+
+  // Tabs
+  document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('act', p.id === 'tab-' + t));
+      if (t === 'lex') renderLex();
+    });
+  });
+
+  document.getElementById('sndBtn').addEventListener('click', e => {
+    soundOn = !soundOn;
+    e.target.textContent = soundOn ? '♪ Ton' : '✕ Ton aus';
+  });
+
+  // Spielende verwalten
+  function renderPlayerInputs() {
+    const cnt = parseInt(document.getElementById('playerCount').value, 10) || 2;
+    const box = document.getElementById('playerInputs');
+    const oldNames = players.map(p => p.name);
+    const oldScores = players.map(p => p.score);
+    players = [];
+    box.innerHTML = '';
+    for (let i = 0; i < cnt; i++) {
+      const nm = oldNames[i] || (cnt === 1 ? 'Solo-Gast' : ('Spielende Person ' + (i + 1)));
+      players.push({ name: nm, score: oldScores[i] || 0 });
+      const inp = document.createElement('input');
+      inp.type = 'text'; inp.value = nm; inp.maxLength = 24;
+      inp.placeholder = 'Name / Pseudonym ' + (i + 1);
+      inp.addEventListener('input', () => {
+        players[i].name = cleanCH(inp.value).trim() || ('Person ' + (i + 1));
+        renderScoreStrip();
+      });
+      box.appendChild(inp);
+    }
+    if (curIdx >= players.length) curIdx = 0;
+    renderScoreStrip();
+  }
+
+  function renderScoreStrip() {
+    const strip = document.getElementById('scoreStrip');
+    strip.innerHTML = '';
+    players.forEach((p, idx) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'score-chip' + (idx === curIdx ? ' active' : '');
+      chip.textContent = p.name + ': ' + p.score + ' Pkt.';
+      chip.title = 'Klicken, um diese Person an den Zug zu setzen';
+      chip.addEventListener('click', () => { curIdx = idx; renderScoreStrip(); });
+      strip.appendChild(chip);
+    });
+    document.getElementById('turnBadge').textContent = 'Am Zug: ' + (players[curIdx] ? players[curIdx].name : 'Gast');
+  }
+
+  document.getElementById('toggleSetupBtn').addEventListener('click', () => {
+    const b = document.getElementById('setupBox');
+    b.style.display = b.style.display === 'none' ? 'grid' : 'none';
+  });
+  document.getElementById('playerCount').addEventListener('change', renderPlayerInputs);
+
+  // Wort-Generator & Mixer
+  function setWord(w, isMix) {
+    curWord = cleanCH(w).trim();
+    markWordUsed(curWord);
+    document.getElementById('curWord').textContent = curWord;
+    document.getElementById('curHint').textContent = isMix
+      ? 'Frisch gemixter Begriff: Erfinde seine verschwiegene Entstehungsgeschichte!'
+      : 'Nimm die Wortteile wörtlich: Woher stammt der Begriff wirklich?';
+    resetTimer();
+    document.getElementById('aiResultBox').style.display = 'none';
+  }
+
+  document.getElementById('newWordBtn').addEventListener('click', () => {
+    pickNextWord(true);
+  });
+
+  document.getElementById('mixWordBtn').addEventListener('click', () => {
+    const l = MIX_LEFT[Math.floor(Math.random() * MIX_LEFT.length)];
+    const r = MIX_RIGHT[Math.floor(Math.random() * MIX_RIGHT.length)];
+    setWord(l + '-' + r, true);
+    beep(659, 0.14);
+  });
+
+  document.getElementById('useCustomBtn').addEventListener('click', () => {
+    const val = cleanCH(document.getElementById('customWordInp').value).trim();
+    if (!val) return;
+    setWord(val, false);
+    document.getElementById('customWordInp').value = '';
+  });
+
+  // 30-Sekunden-Timer
+  function updateTimerUI() {
+    const el = document.getElementById('timerDisplay');
+    el.textContent = '00:' + String(Math.max(0, timerSec)).padStart(2, '0');
+    el.classList.toggle('low', timerSec <= 5);
+  }
+  function resetTimer() {
+    clearInterval(timerInt); timerRunning = false; timerSec = 30;
+    document.getElementById('timerBtn').textContent = '▶ 30 Sek. starten';
+    updateTimerUI();
+  }
+  document.getElementById('timerBtn').addEventListener('click', () => {
+    if (timerRunning) {
+      clearInterval(timerInt); timerRunning = false;
+      document.getElementById('timerBtn').textContent = '▶ Weiter';
+      return;
+    }
+    if (timerSec <= 0) timerSec = 30;
+    timerRunning = true;
+    document.getElementById('timerBtn').textContent = '❚❚ Pause';
+    beep(440, 0.1);
+    timerInt = setInterval(() => {
+      timerSec--;
+      updateTimerUI();
+      if (timerSec <= 3 && timerSec > 0) beep(660, 0.08);
+      if (timerSec <= 0) {
+        clearInterval(timerInt); timerRunning = false;
+        document.getElementById('timerBtn').textContent = '↺ Neu starten';
+        beep(880, 0.35);
+      }
+    }, 1000);
+  });
+
+  // Spracheingabe (Web Speech API)
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, isListening = false;
+  const micBtn = document.getElementById('micBtn'), micStatus = document.getElementById('micStatus');
+  if (!SpeechRec) {
+    micBtn.style.display = 'none';
+  } else {
+    rec = new SpeechRec();
+    rec.lang = 'de-CH';
+    rec.interimResults = false;
+    rec.continuous = true;
+    rec.onresult = e => {
+      const ta = document.getElementById('storyInput');
+      let added = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) added += e.results[i][0].transcript + ' ';
+      }
+      if (added) ta.value = cleanCH((ta.value ? ta.value.trim() + ' ' : '') + added.trim());
+    };
+    rec.onerror = () => { stopMic(); micStatus.textContent = 'Mikrofon gestoppt (Berechtigung prüfen).'; };
+    rec.onend = () => { if (isListening) stopMic(); };
+  }
+  function stopMic() {
+    isListening = false;
+    try { if (rec) rec.stop(); } catch (e) {}
+    micBtn.classList.remove('btn-rec');
+    micBtn.textContent = '🎤 Einsprechen';
+    if (micStatus.textContent.includes('Aufnahme')) micStatus.textContent = 'Aufnahme beendet.';
+  }
+  micBtn.addEventListener('click', () => {
+    if (!rec) return;
+    if (isListening) { stopMic(); return; }
+    try {
+      rec.start(); isListening = true;
+      micBtn.classList.add('btn-rec');
+      micBtn.textContent = '■ Aufnahme stoppen';
+      micStatus.textContent = 'Aufnahme läuft – sprich einfach frei darauf los ...';
+    } catch (e) { micStatus.textContent = 'Spracheingabe in diesem Browser nicht aktivierbar.'; }
+  });
+
+  document.getElementById('clearStoryBtn').addEventListener('click', () => {
+    document.getElementById('storyInput').value = '';
+    document.getElementById('aiResultBox').style.display = 'none';
+  });
+
+  // Punkte & nächster Zug
+  function awardPoints(pts) {
+    if (!players[curIdx]) return;
+    players[curIdx].score += pts;
+    beep(587 + pts * 40, 0.16);
+    document.getElementById('roundInfo').textContent = '+' + pts + ' Pkt. für ' + players[curIdx].name + ' gutgeschrieben!';
+    renderScoreStrip();
+  }
+  document.querySelectorAll('.pt-btn').forEach(b => {
+    b.addEventListener('click', () => awardPoints(parseInt(b.dataset.pts, 10) || 1));
+  });
+  document.getElementById('nextPlayerBtn').addEventListener('click', () => {
+    curIdx = (curIdx + 1) % players.length;
+    document.getElementById('storyInput').value = '';
+    document.getElementById('aiResultBox').style.display = 'none';
+    renderScoreStrip();
+    pickNextWord(false);
+  });
+
+  // KI-Jury & Kodex-Filter
+  async function askWorker(sys, msg) {
+    const body = JSON.stringify({ system: cleanCH(sys), messages: [{ role: 'user', content: cleanCH(msg) }] });
+    for (let i = 1; i <= 4; i++) {
+      try {
+        const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        let t = await r.text();
+        try { const j = JSON.parse(t); if (j && j.error) throw new Error('OVERLOAD'); t = j.reply || j.text || t; } catch (pe) { if (pe.message === 'OVERLOAD') throw pe; }
+        if (/"status"\s*:\s*"UNAVAILABLE"|"code"\s*:\s*503/i.test(t)) throw new Error('OVERLOAD');
+        return cleanCH(t).trim();
+      } catch (e) {
+        if (i === 4) throw new Error(e.message === 'OVERLOAD' ? 'KI ist kurz ausgelastet – bitte in 5 Sekunden nochmals klicken.' : e.message);
+        await new Promise(res => setTimeout(res, i * 1500));
+      }
+    }
+  }
+
+  document.getElementById('aiJudgeBtn').addEventListener('click', async () => {
+    const txt = cleanCH(document.getElementById('storyInput').value).trim();
+    if (txt.length < 15) return alert('Bitte sprich oder tippe zuerst eine kurze Erklärung (mind. 1–2 Sätze) ein.');
+    const box = document.getElementById('aiResultBox');
+    const wrap = document.getElementById('aiPolishedWrap');
+    box.className = 'ai-box'; box.style.display = 'flex'; wrap.style.display = 'none';
+    document.getElementById('aiVerdictTitle').textContent = 'Prüfe Beitrag nach Kodex & Kreativität ...';
+    document.getElementById('aiPtsBadge').textContent = '…';
+    document.getElementById('aiFeedbackTxt').textContent = '';
+
+    const sys = 'Du bist die wohlwollende, humorvolle Jury für das Spiel WORT-SALAT und Redaktion von Flexi-pedia. Regeln: Konsequent Schweizer Hochdeutsch (ss statt ß), Du-Form ohne Begrüssung, gendergerecht (Partizipien wie Spielende/Lernende oder :innen). Prüfe den Beitrag zuerst strikt auf den Protagonistar-Kodex: KEIN Rassismus, KEINE Hasssprache, KEIN Sexismus, KEINE Ausgrenzung oder Abwertung von Gruppen. Ist der Beitrag unangemessen, setze "kodexOk": false und erkläre ruhig und sachlich ohne Belehrung warum. Ist er in Ordnung, bewerte Kreativität, Logik-Witz und Unterhaltungswert (points: 1 bis 5), gib 2 knappe, wertschätzende Sätze Feedback (plus 1 neugierige Anschlussfrage) und formuliere eine leicht geglättete, lexikonreife Fassung ("polished") für Flexi-pedia. Antworte NUR als JSON ohne Backticks: {"kodexOk":true,"points":4,"feedback":"...","polished":"..."}';
+    try {
+      const raw = await askWorker(sys, 'Begriff: ' + curWord + '\nErklärung: ' + txt);
+      const d = JSON.parse(raw.replace(/```json|```/gi, '').match(/\{[\s\S]*\}/)[0]);
+      if (!d.kodexOk) {
+        box.classList.add('warn');
+        document.getElementById('aiVerdictTitle').textContent = 'Kodex-Hinweis (nicht für Flexi-pedia freigegeben)';
+        document.getElementById('aiPtsBadge').textContent = 'Kodex-Filter';
+        document.getElementById('aiFeedbackTxt').textContent = cleanCH(d.feedback || 'Der Beitrag entspricht nicht dem respektvollen Werte-Kodex.');
+        return;
+      }
+      lastAiPts = Math.max(1, Math.min(5, Math.round(Number(d.points) || 3)));
+      lastAiPolished = cleanCH(d.polished || txt);
+      document.getElementById('aiVerdictTitle').textContent = '✓ Kodex bestanden · KI-Empfehlung';
+      document.getElementById('aiPtsBadge').textContent = 'Empfehlung: ' + lastAiPts + ' / 5 Pkt.';
+      document.getElementById('aiFeedbackTxt').textContent = cleanCH(d.feedback || '');
+      document.getElementById('aiPolishedTxt').textContent = lastAiPolished;
+      wrap.style.display = 'block';
+    } catch (e) {
+      document.getElementById('aiVerdictTitle').textContent = 'Hinweis';
+      document.getElementById('aiFeedbackTxt').textContent = cleanCH(e.message);
+    }
+  });
+
+  document.getElementById('applyAiPtsBtn').addEventListener('click', () => {
+    if (lastAiPts > 0) awardPoints(lastAiPts);
+  });
+
+  document.getElementById('saveFlexiBtn').addEventListener('click', () => {
+    if (!lastAiPolished) return;
+    const author = players[curIdx] ? players[curIdx].name : 'Gast';
+    localLex.unshift({
+      id: 'loc_' + Date.now(),
+      word: curWord,
+      author,
+      curated: false,
+      date: new Date().toLocaleDateString('de-CH'),
+      text: lastAiPolished
+    });
+    try { localStorage.setItem(LEX_STORAGE_KEY, JSON.stringify(localLex.slice(0, 80))); } catch (e) {}
+    updateLexCount();
+    document.getElementById('saveFlexiBtn').textContent = '✓ In Flexi-pedia gesichert';
+    setTimeout(() => { document.getElementById('saveFlexiBtn').textContent = '📖 In Flexi-pedia aufnehmen'; }, 2200);
+  });
+
+  // Flexi-pedia Anzeige & Einreichung
+  function updateLexCount() {
+    document.getElementById('lexCount').textContent = String(CURATED_LEX.length + localLex.length);
+  }
+  function renderLex() {
+    const q = cleanCH(document.getElementById('lexSearch').value).trim().toLowerCase();
+    const flt = document.getElementById('lexFilter').value;
+    const all = localLex.concat(CURATED_LEX).filter(item => {
+      if (flt === 'curated' && !item.curated) return false;
+      if (flt === 'local' && item.curated) return false;
+      if (q && !(item.word + ' ' + item.text + ' ' + item.author).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const list = document.getElementById('lexList');
+    list.innerHTML = '';
+    if (!all.length) {
+      list.innerHTML = '<div class="card"><span class="sub">Keine passenden Einträge gefunden.</span></div>';
+      return;
+    }
+    all.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'lex-card' + (item.curated ? '' : ' local');
+      div.innerHTML =
+        '<div class="lex-head"><span class="lex-title">' + cleanCH(item.word) + '</span>' +
+        '<span class="badge ' + (item.curated ? 'badge-blue' : 'badge-ok') + '">' +
+        (item.curated ? '★ Flexi-pedia Kuratiert' : '✦ Eigener Beitrag (vorgemerkt)') + '</span></div>' +
+        '<div style="font-size:0.93rem">' + cleanCH(item.text) + '</div>' +
+        '<div style="font-size:0.8rem;color:var(--muted)">Beitrag von: <b>' + cleanCH(item.author) + '</b>' + (item.date ? ' · ' + item.date : '') + '</div>';
+      list.appendChild(div);
+    });
+  }
+
+  document.getElementById('lexSearch').addEventListener('input', renderLex);
+  document.getElementById('lexFilter').addEventListener('change', renderLex);
+
+  document.getElementById('submitLexBtn').addEventListener('click', () => {
+    const msgEl = document.getElementById('submitMsg');
+    if (!localLex.length) {
+      msgEl.textContent = 'Du hast noch keine eigenen Beiträge gespeichert. Prüfe zuerst eine Erklärung im Spiel-Tab und nimm sie in Flexi-pedia auf.';
+      return;
+    }
+    const payload = localLex.map(x => 'BEGRIFF: ' + x.word + '\nVON: ' + x.author + '\nTEXT: ' + x.text).join('\n\n---\n\n');
+    navigator.clipboard.writeText(payload).catch(() => {});
+    msgEl.textContent = '✓ Deine ' + localLex.length + ' Flexi-pedia-Beiträge wurden kopiert! Du kannst sie jetzt direkt per E-Mail oder Nachricht zur öffentlichen Freigabe senden.';
+  });
+
+  renderPlayerInputs();
+  updateLexCount();
+  updateTimerUI();
+  pickNextWord(false);
+})();
+</script>
+</body>
+</html>
