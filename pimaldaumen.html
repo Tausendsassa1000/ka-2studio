@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PI MAL DAUMEN – Das Schätz- & Schwarm-Quiz | ka-2.art</title>
+<meta name="description" content="Schätze verblüffende Zahlenwerte aus Natur, Welt und Alltag – solo im Mehr-oder-Weniger-Modus, digital in der Gruppe mit wechselnder Spielleitung oder analog mit Papier und Stift.">
+<style>
+:root {
+  --bg: #f1f5f9; --card: #ffffff; --soft: #f8fafc; --line: #cbd5e1;
+  --text: #0f172a; --muted: #475569; --primary: #2563eb; --primary-d: #1d4ed8;
+  --ok: #15803d; --warn: #b45309; --danger: #b91c1c; --teal: #0f766e;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; min-height: 100dvh;
+  background: var(--bg); color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  line-height: 1.5; touch-action: pan-y;
+}
+#gameRoot {
+  max-width: 940px; width: 100%; margin: 8px auto; padding: 16px;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+  display: flex; flex-direction: column; gap: 13px;
+}
+@media (max-width: 600px) {
+  #gameRoot { margin: 0; border-radius: 0; border-left: none; border-right: none; padding: 12px 10px 28px; }
+}
+.ka2-bar {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: 8px; padding-bottom: 10px; border-bottom: 1.5px solid #e2e8f0;
+}
+.ka2-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; color: var(--muted); }
+.btn {
+  appearance: none; border: 1.5px solid var(--line); background: var(--soft); color: var(--text);
+  padding: 8px 13px; border-radius: 9px; font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover:not(:disabled) { background: var(--primary-d); color: #fff; }
+.btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+.btn-ok:hover:not(:disabled) { background: #166534; color: #fff; }
+.btn-big { padding: 13px 18px; font-size: 1.02rem; font-weight: 800; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+header h1 { margin: 0; font-size: clamp(1.45rem, 4.2vw, 1.9rem); color: var(--text); letter-spacing: -0.02em; }
+header h1 span { color: var(--primary); }
+.sub { color: var(--muted); font-size: 0.9rem; margin-top: 3px; }
+.scr { display: none; flex-direction: column; gap: 12px; }
+.scr.act { display: flex; }
+.card {
+  background: var(--soft); border: 1.5px solid #e2e8f0; border-radius: 12px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 10px; }
+.mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 9px; }
+.mode-card {
+  background: #fff; border: 2px solid var(--line); border-radius: 11px; padding: 11px 13px;
+  cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: 0.15s;
+}
+.mode-card.sel { border-color: var(--primary); background: #eff6ff; }
+label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+input[type="text"], input[type="number"], select {
+  width: 100%; padding: 9px 11px; border: 1.5px solid var(--line); border-radius: 8px;
+  background: #fff; color: var(--text); font: inherit; font-size: 16px;
+}
+@media (min-width: 601px) { input[type="text"], input[type="number"], select { font-size: 0.94rem; } }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.q-stage {
+  background: linear-gradient(135deg, #eff6ff, #f8fafc); border: 2px solid #93c5fd;
+  border-radius: 14px; padding: 18px 16px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.q-text { font-size: clamp(1.18rem, 3.6vw, 1.55rem); font-weight: 800; color: #0f172a; line-height: 1.35; }
+.unit-pill {
+  background: #dbeafe; color: #1e40af; border-radius: 99px;
+  padding: 3px 12px; font-size: 0.84rem; font-weight: 700;
+}
+.solo-anchor {
+  background: #fff; border: 2px solid #cbd5e1; border-radius: 12px; padding: 12px 22px;
+  margin-top: 4px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.solo-num { font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 900; color: #1e3a8a; font-variant-numeric: tabular-nums; }
+.solo-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 460px; margin-top: 6px; }
+.tip-row {
+  display: grid; grid-template-columns: 1fr 165px; gap: 8px; align-items: center;
+  background: #fff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 8px 11px;
+}
+.tip-row.lead { border-color: var(--primary); background: #eff6ff; }
+@media (max-width: 520px) { .tip-row { grid-template-columns: 1fr; gap: 5px; } }
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 0.76rem;
+  font-weight: 700; background: #e2e8f0; color: #334155;
+}
+.b-blue { background: #dbeafe; color: #1e40af; }
+.b-ok { background: #dcfce7; color: #166534; }
+.b-warn { background: #fef3c7; color: #92400e; }
+.res-box {
+  background: #fff; border: 1.5px solid #cbd5e1; border-left: 5px solid var(--ok);
+  border-radius: 12px; padding: 14px 16px; display: none; flex-direction: column; gap: 9px;
+}
+.res-box.wrong { border-left-color: var(--danger); }
+.res-val { font-size: clamp(1.35rem, 4.5vw, 1.9rem); font-weight: 900; color: var(--ok); }
+.swarm-box {
+  background: #f0fdfa; border: 1px solid #99f6e4; border-left: 4px solid var(--teal);
+  border-radius: 9px; padding: 10px 12px; font-size: 0.88rem; color: #134e4a;
+}
+.score-strip { display: flex; flex-wrap: wrap; gap: 7px; }
+.score-chip {
+  padding: 6px 12px; border-radius: 99px; background: #e2e8f0; color: var(--text);
+  font-size: 0.86rem; font-weight: 600; border: 1.5px solid transparent;
+}
+.score-chip.lead { background: #dbeafe; border-color: var(--primary); color: #1e3a8a; font-weight: 800; }
+.analog-pick {
+  cursor: pointer; background: #fff; border: 1.5px solid var(--line); border-radius: 9px;
+  padding: 8px 13px; font-weight: 700; color: var(--text);
+}
+.analog-pick.picked { background: #dcfce7; border-color: var(--ok); color: #166534; }
+.podium-row {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+  background: #fff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 10px 13px;
+}
+.podium-row.first { background: #fef9c3; border-color: #eab308; font-weight: 800; }
+.kodex-note {
+  font-size: 0.84rem; color: var(--muted); background: #f1f5f9;
+  border-radius: 9px; padding: 10px 12px; border: 1px solid #cbd5e1;
+}
+.kodex-note a { color: var(--primary); font-weight: 700; text-decoration: none; }
+.kodex-note a:hover { text-decoration: underline; }
+.status-msg { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="gameRoot">
+  <div class="ka2-bar">
+    <div class="ka2-brand">
+      <svg width="44" height="19" viewBox="0 0 220 95" aria-label="KA2 Logo" style="display:block;flex-shrink:0;border-radius:50%;overflow:hidden;background:#4f4f4f;">
+        <rect x="42" y="0" width="52" height="95" fill="#0068b7"/>
+        <polygon points="42,50 86,95 42,95" fill="#00b4ed"/>
+        <polygon points="88,28 122,74 88,74" fill="#39a935"/>
+        <rect x="88" y="74" width="54" height="21" fill="#ffed00"/>
+        <polygon points="62,0 185,0 185,74 118,74" fill="#e30613"/>
+        <polygon points="164,0 185,0 185,74 176,74" fill="#ea5b0c"/>
+        <polygon points="142,74 185,74 172,95 142,95" fill="#e6007e"/>
+        <path d="M36,0 H47 V45 L88,0 H103 L61,46 L104,95 H89 L47,48 V95 H36 Z" fill="#2d2d2d"/>
+        <path d="M111,0 H123 L156,95 H144 L136,72 H98 L90,95 H78 Z M102,62 H132 L117,17 Z" fill="#2d2d2d"/>
+        <path d="M138,26 C138,10 150,2 164,2 C178,2 187,11 187,25 C187,39 177,48 161,61 L148,72 H187 V83 H134 V73 L153,56 C168,43 175,36 175,25 C175,17 170,12 163,12 C155,12 150,18 150,27 Z" fill="#2d2d2d"/>
+      </svg>
+      <span>ka-2.art · Pi mal Daumen</span>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" id="sndBtn" style="padding:5px 10px;font-size:0.84rem">♪ Ton</button>
+      <button type="button" class="btn" id="menuTopBtn" style="display:none;padding:5px 10px;font-size:0.84rem">✕ Menü</button>
+    </div>
+  </div>
+
+  <header>
+    <h1>PI MAL <span>DAUMEN</span></h1>
+    <div class="sub">Dinge schätzen, die niemand genau wissen kann – allein gegen die Statistik, digital in der Gruppe oder ganz entspannt mit Papier und Stift.</div>
+  </header>
+
+  <!-- 1. SETUP -->
+  <section id="scr-setup" class="scr act">
+    <div class="card">
+      <strong>1. Spielmodus wählen</strong>
+      <div class="mode-grid">
+        <div class="mode-card sel" data-mode="solo">
+          <strong>🎯 Solo · Mehr oder Weniger</strong>
+          <span style="font-size:0.83rem;color:var(--muted)">Die App schlägt eine Zahl vor – du entscheidest, ob der echte Wert höher oder tiefer liegt.</span>
+        </div>
+        <div class="mode-card" data-mode="group_digital">
+          <strong>👥 Gruppe · Digital (2–8)</strong>
+          <span style="font-size:0.83rem;color:var(--muted)">Tipps direkt eintragen. Die Spielleitung (letzte Eingabe) wechselt fair von Runde zu Runde – inkl. Schwarm-Mitte!</span>
+        </div>
+        <div class="mode-card" data-mode="group_analog">
+          <strong>📝 Gruppe · Analog (Papier)</strong>
+          <span style="font-size:0.83rem;color:var(--muted)">Alle schreiben ihren Tipp auf Papier, danach deckt ihr die Lösung auf und vergebt den Punkt an die nächste Schätzung.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>2. Regeln &amp; Spielende</strong>
+      <div class="grid2">
+        <div>
+          <label for="catSel">Themenbereich</label>
+          <select id="catSel">
+            <option value="all" selected>★ Querbeet (Alle Bereiche)</option>
+            <option value="natur">● Natur, Erde &amp; Klima</option>
+            <option value="ch_eu">● Schweiz &amp; Europa</option>
+            <option value="welt">● Welt, Bauwerke &amp; Rekorde</option>
+            <option value="mensch">● Mensch, Alltag &amp; Wissenschaft</option>
+          </select>
+        </div>
+        <div>
+          <label for="roundsSel">Anzahl Runden</label>
+          <select id="roundsSel">
+            <option value="5">5 Runden (Kurz)</option>
+            <option value="8" selected>8 Runden (Standard)</option>
+            <option value="12">12 Runden (Lang)</option>
+            <option value="20">20 Runden (Marathon)</option>
+          </select>
+        </div>
+        <div id="soloDiffWrap">
+          <label for="diffSel">Schwierigkeitsgrad (Abstand des Zahlen-Vorschlags)</label>
+          <select id="diffSel">
+            <option value="easy">Leicht (deutlicher Abstand: ±40–70 %)</option>
+            <option value="medium" selected>Mittel (spürbarer Abstand: ±20–35 %)</option>
+            <option value="hard">Knifflig (hauchdünn daneben: ±8–18 %)</option>
+          </select>
+        </div>
+        <div id="groupCountWrap" style="display:none">
+          <label for="pCountSel">Anzahl Spielende</label>
+          <select id="pCountSel">
+            <option value="2" selected>2 Spielende</option>
+            <option value="3">3 Spielende</option>
+            <option value="4">4 Spielende</option>
+            <option value="5">5 Spielende</option>
+            <option value="6">6 Spielende</option>
+            <option value="7">7 Spielende</option>
+            <option value="8">8 Spielende</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label id="namesLbl">Name oder Pseudonym (für dein persönliches Fragen-Gedächtnis)</label>
+        <div id="playerInputs" class="grid2" style="gap:7px"></div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-primary btn-big" id="startBtn">▶ Schätz-Runde starten</button>
+    <div id="netStatus" class="status-msg" style="text-align:center">✦ Startbestand bereit · Spielenden-Gedächtnis aktiv</div>
+  </section>
+
+  <!-- 2. SPIEL -->
+  <section id="scr-game" class="scr">
+    <div class="row" style="justify-content:space-between">
+      <div class="score-strip" id="scoreStrip"></div>
+      <span class="badge b-blue" id="roundBadge">Runde 1 / 8</span>
+    </div>
+
+    <div class="q-stage">
+      <div class="row" style="justify-content:center">
+        <span class="badge" id="qCatBadge">Natur</span>
+        <span class="badge b-warn" id="leadBadge" style="display:none">Spielleitung: –</span>
+      </div>
+      <div class="q-text" id="qText">Lade Schätzfrage ...</div>
+      <span class="unit-pill" id="qUnitPill">Gesuchte Einheit: –</span>
+
+      <!-- SOLO AREA -->
+      <div id="soloArea" style="display:none;width:100%;flex-direction:column;align-items:center;gap:8px">
+        <div class="solo-anchor">
+          <span style="font-size:0.8rem;color:var(--muted);font-weight:700">STATISTISCHER VORSCHLAG:</span>
+          <span class="solo-num" id="soloAnchorVal">–</span>
+          <span style="font-size:0.84rem;color:var(--muted)" id="soloAnchorUnit"></span>
+        </div>
+        <div class="solo-btns">
+          <button type="button" class="btn btn-primary btn-big" id="btnHigher">▲ Mehr</button>
+          <button type="button" class="btn btn-primary btn-big" id="btnLower">▼ Weniger</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIGITAL GROUP AREA -->
+    <div id="digitalGroupArea" class="card" style="display:none">
+      <div class="row" style="justify-content:space-between">
+        <strong>Tipps eintragen (in fairer Reihenfolge)</strong>
+        <span class="status-msg" id="leadHint">Die Spielleitung gibt ihren Tipp zuletzt ein (wechselt jede Runde)</span>
+      </div>
+      <div id="tipsContainer" style="display:flex;flex-direction:column;gap:7px"></div>
+      <button type="button" class="btn btn-ok btn-big" id="btnEvalDigital">✓ Alle Tipps auswerten &amp; Lösung zeigen</button>
+    </div>
+
+    <!-- ANALOG GROUP AREA -->
+    <div id="analogGroupArea" class="card" style="display:none;text-align:center">
+      <div style="font-size:0.94rem;color:var(--muted)">Schreibt jetzt alle euren Tipp verdeckt auf Papier und vergleicht eure Zettel.</div>
+      <button type="button" class="btn btn-primary btn-big" id="btnRevealAnalog">👁 Lösung aufdecken</button>
+    </div>
+
+    <!-- RESULT BOX -->
+    <div id="resBox" class="res-box">
+      <div class="row" style="justify-content:space-between">
+        <strong id="resHeadline" style="font-size:1.05rem">Lösung</strong>
+        <span class="badge b-blue" id="resSourceBadge">Statistik</span>
+      </div>
+      <div class="res-val" id="resRealVal">–</div>
+      <div id="resExplain" style="font-size:0.92rem;color:#334155"></div>
+      <div id="resRanking" style="display:flex;flex-direction:column;gap:5px"></div>
+      <div id="swarmBox" class="swarm-box" style="display:none"></div>
+
+      <div id="analogAwardBox" style="display:none;border-top:1px solid #e2e8f0;padding-top:10px">
+        <div style="font-size:0.88rem;font-weight:700;margin-bottom:6px">Wer war auf dem Papier am nächsten? (Anklicken für +1 Punkt):</div>
+        <div id="analogPicks" class="row"></div>
+      </div>
+
+      <div class="row" style="margin-top:4px">
+        <button type="button" class="btn btn-primary btn-big" id="nextRoundBtn" style="flex:1">Nächste Frage ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ENDE -->
+  <section id="scr-end" class="scr">
+    <div class="card">
+      <div style="text-align:center">
+        <div style="font-size:2.4rem">🏆</div>
+        <h2 id="endTitle" style="margin:4px 0 4px;font-size:1.55rem">Auswertung</h2>
+        <div id="endSub" class="sub"></div>
+      </div>
+      <div id="podiumList" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"></div>
+      <div id="endSwarmSummary" class="swarm-box" style="display:none"></div>
+      <div class="kodex-note">
+        <b>Protagonistar-Impuls:</b> Beim Schätzen spielen Bauchgefühl und Fachwissen zusammen – und in der Gruppe entsteht aus verschiedenen Einschätzungen oft die erstaunlich genaue <b>Mitte 9</b>. Mehr Perspektiven-Spiele auf <a href="https://protagonistar.ch" target="_blank" rel="noopener">protagonistar.ch ↗</a>.
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-primary btn-big" id="playAgainBtn" style="flex:1">↺ Neue Runde starten</button>
+        <button type="button" class="btn btn-big" id="backMenuBtn">Menü</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  const WORKER_URL = ['https:/', 'prota-ai.stephan-mayenknecht.workers.dev'].join('/');
+  const AI_CACHE_KEY = 'ka2_schaetzen_aiq_v1';
+  const HIST_PREFIX = 'ka2_schaetzen_hist_';
+  const cleanCH = s => (s || '').replace(/\u00df/g, 'ss');
+  const normQ = s => cleanCH(s || '').toLowerCase().replace(/[^a-z0-9äöü]/g, '').slice(0, 60);
+
+  const CAT_LABELS = {
+    natur: 'Natur, Erde & Klima',
+    ch_eu: 'Schweiz & Europa',
+    welt: 'Welt, Bauwerke & Rekorde',
+    mensch: 'Mensch, Alltag & Wissenschaft'
+  };
+
+  const STARTER_DB = [
+    { id: 'st1', cat: 'natur', q: 'Wie viele Bäume stehen ungefähr in den Wäldern Deutschlands?', val: 90, unit: 'Milliarden Bäume', info: 'Laut der deutschen Bundeswaldinventur wachsen rund 90 Milliarden junge und alte Bäume in Deutschlands Wäldern.' },
+    { id: 'st2', cat: 'natur', q: 'Wie viele Sandkörner befinden sich ungefähr in einem Kubikmeter mittlerem Strandsand (Ø ca. 0,5 mm)?', val: 8, unit: 'Milliarden Sandkörner', info: 'Bei rund 0,5 mm Korngrösse und typischer Lagerungsdichte kommen etwa 8 Milliarden Sandkörner auf einen Kubikmeter.' },
+    { id: 'st3', cat: 'ch_eu', q: 'Wie hoch war die heisseste je offiziell gemessene Temperatur in der Schweiz?', val: 41.5, unit: '°C', info: 'Am 11. August 2003 wurden im bündnerischen Grono rekordverdächtige 41,5 °C gemessen (MeteoSchweiz).' },
+    { id: 'st4', cat: 'ch_eu', q: 'Wie hoch war die heisseste je offiziell gemessene Temperatur in Deutschland?', val: 41.2, unit: '°C', info: 'Am 25. Juli 2019 wurden in Duisburg-Baerl und Tönisvorst 41,2 °C gemessen (Deutscher Wetterdienst).' },
+    { id: 'st5', cat: 'mensch', q: 'Wie lang sind alle Blutgefässe im Körper eines erwachsenen Menschen zusammengenommen?', val: 100000, unit: 'Kilometer', info: 'Arterien, Venen und vor allem die winzigen Kapillaren ergeben zusammen rund 100\'000 km – zweieinhalb Mal um die Erde.' },
+    { id: 'st6', cat: 'ch_eu', q: 'Wie viele natürliche Seen und Teiche (ab ca. 100 m²) gibt es ungefähr in der Schweiz?', val: 1500, unit: 'Seen', info: 'Die Schweiz zählt rund 1\'500 Seen – vom Bodensee bis zu unzähligen kleinen Bergseen.' },
+    { id: 'st7', cat: 'welt', q: 'Wie viele Treppenstufen führen beim Eiffelturm vom Boden bis ganz zur Spitze?', val: 1665, unit: 'Stufen', info: 'Insgesamt sind es 1\'665 Stufen; öffentlich begehbar sind davon die unteren Etagen.' },
+    { id: 'st8', cat: 'natur', q: 'Wie viel wiegt eine durchschnittliche weisse Schönwetterwolke (Cumuluswolke) ungefähr?', val: 500, unit: 'Tonnen', info: 'Obwohl sie federleicht wirkt, schweben in einer typischen Cumuluswolke rund 500 Tonnen feinste Wassertröpfchen.' },
+    { id: 'st9', cat: 'mensch', q: 'Wie oft schlägt das Herz eines erwachsenen Menschen durchschnittlich an einem einzigen Tag?', val: 100000, unit: 'Herzschläge', info: 'Bei etwa 70 Schlägen pro Minute kommt das Herz auf rund 100\'000 Schläge pro 24 Stunden.' },
+    { id: 'st10', cat: 'welt', q: 'Wie lang ist die Chinesische Mauer inklusive aller Nebenarme und erhaltenen Abschnitte insgesamt?', val: 21196, unit: 'Kilometer', info: 'Offizielle Vermessungen beziffern die Gesamtlänge aller historischen Abschnitte auf 21\'196 km.' },
+    { id: 'st11', cat: 'ch_eu', q: 'Wie viele Inseln zählt Schweden insgesamt (inklusive kleiner Schären und Binneninseln)?', val: 267570, unit: 'Inseln', info: 'Laut der schwedischen Statistikbehörde hat Schweden 267\'570 Inseln – weltweit absoluter Spitzenwert.' },
+    { id: 'st12', cat: 'natur', q: 'Wie tief ist der Marianengraben am tiefsten bekannten Punkt der Weltmeere?', val: 11034, unit: 'Meter', info: 'Das Challengertief im Westpazifik reicht rund 11\'000 Meter tief – der Mount Everest hätte darin locker Platz.' },
+    { id: 'st13', cat: 'mensch', q: 'Wie schnell schiesst die Luft bei einem kräftigen menschlichen Nieser ungefähr aus Mund und Nase?', val: 160, unit: 'km/h', info: 'Tröpfchen beim Niesen erreichen Spitzengeschwindigkeiten von rund 150 bis 160 km/h.' },
+    { id: 'st14', cat: 'natur', q: 'Wie alt ist der älteste exakt datierte lebende Einzelbaum der Welt (die Langlebige Kiefer «Methuselah»)?', val: 4850, unit: 'Jahre', info: 'Der Baum in Kalifornien keimte vor rund 4\'850 Jahren – noch bevor die grossen Pyramiden gebaut wurden.' },
+    { id: 'st15', cat: 'ch_eu', q: 'Wie lang ist das gesamte Schweizer Eisenbahnnetz ungefähr?', val: 5300, unit: 'Kilometer', info: 'Mit rund 5\'300 km zählt die Schweiz zu den dichtesten Bahnnetzen der Welt.' },
+    { id: 'st16', cat: 'mensch', q: 'Aus wie vielen einzelnen Knochen besteht das Skelett eines neugeborenen Babys ungefähr?', val: 300, unit: 'Knochen', info: 'Neugeborene haben rund 300 Knochen; viele davon wachsen bis zum Erwachsenenalter auf 206 Knochen zusammen.' },
+    { id: 'st17', cat: 'natur', q: 'Wie viele Kilometer ist der Mond im Durchschnitt von der Erde entfernt?', val: 384400, unit: 'Kilometer', info: 'Im Mittel trennen Erde und Mond 384\'400 km – alle anderen Planeten unseres Sonnensystems würden dazwischen passen.' },
+    { id: 'st18', cat: 'welt', q: 'Wie viele Golfbälle passen rechnerisch ungefähr in einen klassischen grossen Schulbus?', val: 500000, unit: 'Golfbälle', info: 'Eine berühmte Fermi-Schätzfrage: Je nach Innenraum passen rund eine halbe Million Golfbälle hinein.' },
+    { id: 'st19', cat: 'natur', q: 'Wie viel Trockenmasse wiegen alle rund 20 Billiarden Ameisen der Erde zusammen?', val: 12, unit: 'Millionen Tonnen', info: 'Eine Studie von 2022 schätzt die Biomasse aller Ameisen weltweit auf rund 12 Millionen Tonnen – mehr als alle wilden Vögel und Säugetiere zusammen.' },
+    { id: 'st20', cat: 'ch_eu', q: 'Wie lang ist der Gotthard-Basistunnel (längster Eisenbahntunnel der Welt)?', val: 57, unit: 'Kilometer', info: 'Der Gotthard-Basistunnel misst exakt 57,1 Kilometer von Erstfeld bis Bodio.' },
+    { id: 'st21', cat: 'welt', q: 'Wie viele Sprachen werden heute weltweit ungefähr noch aktiv gesprochen?', val: 7100, unit: 'Sprachen', info: 'Sprachwissenschaftliche Datenbanken (Ethnologue) erfassen weltweit rund 7\'100 lebende Sprachen.' },
+    { id: 'st22', cat: 'mensch', q: 'Wie viele Wörter spricht ein Mensch im Durchschnitt pro Tag ungefähr?', val: 16000, unit: 'Wörter', info: 'Untersuchungen zeigen, dass Menschen unabhängig vom Geschlecht im Schnitt rund 16\'000 Wörter täglich sprechen.' },
+    { id: 'st23', cat: 'welt', q: 'Wie viele Tonnen Farbe braucht ein kompletter Neuanstrich des Eiffelturms?', val: 60, unit: 'Tonnen Farbe', info: 'Alle sieben Jahre werden rund 60 Tonnen Spezialfarbe von Hand aufgetragen.' },
+    { id: 'st24', cat: 'ch_eu', q: 'Wie hoch liegt die höchste ständig bewohnte Gemeinde Europas (Juf im Kanton Graubünden)?', val: 2126, unit: 'Meter über Meer', info: 'Der Weiler Juf im Avers (Graubünden) liegt auf 2\'126 m ü. M. und ist das ganze Jahr über bewohnt.' }
+  ];
+
+  let soundOn = true, audioCtx = null;
+  let mode = 'solo', totalRounds = 8, curRound = 1, soloDiff = 'medium', selectedCat = 'all';
+  let players = [], curQuestion = null, soloShownVal = 0, roundLocked = false;
+  let aiCache = [], aiLoading = false, swarmBetterCount = 0;
+  const sessionUsed = new Set();
+
+  try {
+    const c = JSON.parse(localStorage.getItem(AI_CACHE_KEY) || '[]');
+    if (Array.isArray(c)) aiCache = c.filter(x => x && x.q && typeof x.val === 'number' && !isNaN(x.val) && x.unit);
+  } catch (e) {}
+
+  function beep(freq, dur) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.value = freq || 587;
+      g.gain.setValueAtTime(0.11, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur || 0.2));
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + (dur || 0.22));
+    } catch (e) {}
+  }
+
+  function fmtNum(n) {
+    if (typeof n !== 'number' || isNaN(n)) return '–';
+    const isInt = Math.abs(n - Math.round(n)) < 1e-6;
+    return n.toLocaleString('de-CH', { maximumFractionDigits: isInt ? 0 : 2 });
+  }
+
+  function parseUserNum(str) {
+    const cleaned = String(str || '').trim().replace(/['\s]/g, '').replace(',', '.');
+    const n = parseFloat(cleaned);
+    return isNaN(n) ? null : n;
+  }
+
+  function isCustomName(nm) {
+    const s = (nm || '').trim();
+    return s.length > 0 && !/^(Solo-Gast|Spielende Person \d+|Person \d+)$/i.test(s);
+  }
+  function getPlayerHist(name) {
+    if (!isCustomName(name)) return new Set();
+    try {
+      const k = HIST_PREFIX + name.trim().toLowerCase().replace(/[^a-z0-9äöü]/g, '_');
+      const raw = localStorage.getItem(k);
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch (e) { return new Set(); }
+  }
+  function savePlayerHist(name, qObj) {
+    if (!isCustomName(name) || !qObj) return;
+    try {
+      const k = HIST_PREFIX + name.trim().toLowerCase().replace(/[^a-z0-9äöü]/g, '_');
+      const set = getPlayerHist(name);
+      set.add(qObj.id); set.add('q:' + normQ(qObj.q));
+      localStorage.setItem(k, JSON.stringify(Array.from(set).slice(-600)));
+    } catch (e) {}
+  }
+  function getCombinedUsed() {
+    const u = new Set(sessionUsed);
+    players.forEach(p => getPlayerHist(p.name).forEach(k => u.add(k)));
+    return u;
+  }
+  function isUsed(qObj, usedSet) {
+    return usedSet.has(qObj.id) || usedSet.has('q:' + normQ(qObj.q));
+  }
+
+  function showScr(id) {
+    document.querySelectorAll('.scr').forEach(s => s.classList.toggle('act', s.id === id));
+    document.getElementById('menuTopBtn').style.display = id === 'scr-setup' ? 'none' : 'inline-flex';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Setup UI
+  function renderPlayerInputs() {
+    const box = document.getElementById('playerInputs');
+    const oldVals = Array.from(box.querySelectorAll('input')).map(i => i.value);
+    const cnt = mode === 'solo' ? 1 : (parseInt(document.getElementById('pCountSel').value, 10) || 2);
+    box.innerHTML = '';
+    for (let i = 0; i < cnt; i++) {
+      const inp = document.createElement('input');
+      inp.type = 'text'; inp.maxLength = 24;
+      inp.placeholder = mode === 'solo' ? 'Dein Name / Pseudonym (optional)' : ('Name Person ' + (i + 1));
+      inp.value = oldVals[i] || '';
+      box.appendChild(inp);
+    }
+  }
+
+  document.querySelectorAll('.mode-card').forEach(card => {
+    card.addEventListener('click', () => {
+      mode = card.dataset.mode;
+      document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('sel', c === card));
+      document.getElementById('soloDiffWrap').style.display = mode === 'solo' ? 'block' : 'none';
+      document.getElementById('groupCountWrap').style.display = mode === 'solo' ? 'none' : 'block';
+      document.getElementById('namesLbl').textContent = mode === 'solo'
+        ? 'Name oder Pseudonym (für dein persönliches Fragen-Gedächtnis)'
+        : 'Namen / Pseudonyme der Spielenden (schützt vor doppelten Fragen)';
+      renderPlayerInputs();
+    });
+  });
+  document.getElementById('pCountSel').addEventListener('change', renderPlayerInputs);
+  document.getElementById('sndBtn').addEventListener('click', e => {
+    soundOn = !soundOn;
+    e.target.textContent = soundOn ? '♪ Ton' : '✕ Ton aus';
+  });
+
+  // KI-Nachschub
+  async function askWorker(sys, msg) {
+    const body = JSON.stringify({ system: cleanCH(sys), messages: [{ role: 'user', content: cleanCH(msg) }] });
+    for (let i = 1; i <= 4; i++) {
+      try {
+        const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        let t = await r.text();
+        try { const j = JSON.parse(t); if (j && j.error) throw new Error('OVERLOAD'); t = j.reply || j.text || t; } catch (pe) { if (pe.message === 'OVERLOAD') throw pe; }
+        if (/"status"\s*:\s*"UNAVAILABLE"|"code"\s*:\s*503/i.test(t)) throw new Error('OVERLOAD');
+        return cleanCH(t).trim();
+      } catch (e) {
+        if (i === 4) throw e;
+        await new Promise(res => setTimeout(res, i * 1500));
+      }
+    }
+  }
+
+  async function fetchFreshQuestions(catKey) {
+    if (aiLoading) return [];
+    aiLoading = true;
+    const stEl = document.getElementById('netStatus');
+    try {
+      const catHint = catKey === 'all' ? 'gemischt aus natur, ch_eu, welt, mensch' : ('Kategorie "' + catKey + '" (' + (CAT_LABELS[catKey] || '') + ')');
+      const avoid = STARTER_DB.concat(aiCache).slice(-20).map(x => x.q.slice(0, 35)).join(' | ');
+      const sys = 'Du erstellst verblüffende, wissenschaftlich oder statistisch gut belegte Schätzfragen (Fermi-Fragen) für das Quizspiel «Pi mal Daumen». Regeln: Schweizer Hochdeutsch (immer ss statt ß), klare Einheit (z. B. "Kilometer", "Milliarden", "°C", "Tonnen"), sodass der Zahlenwert val eine saubere, gut tippbare Zahl ist (keine Strings, nur echte Zahl). Vermeide diese Fragen: [' + avoid + ']. Antworte AUSSCHLIESSLICH als JSON-Array mit 8 neuen Fragen ohne Markdown: [{"cat":"natur","q":"Frage?","val":420,"unit":"Meter","info":"Kurze 1-Satz-Einordnung zur Quelle/Fakt."}] (cat muss natur, ch_eu, welt oder mensch sein).';
+      const raw = await askWorker(sys, 'Erstelle 8 neue, faszinierende Schätzfragen (' + catHint + ').');
+      const match = String(raw).match(/\[[\s\S]*\]/);
+      if (match) {
+        const used = getCombinedUsed();
+        const fresh = JSON.parse(match[0]).map((x, idx) => ({
+          id: 'ai_' + Date.now() + '_' + idx,
+          cat: CAT_LABELS[x.cat] ? x.cat : (catKey === 'all' ? 'welt' : catKey),
+          q: cleanCH(String(x.q || '')).trim(),
+          val: Number(x.val),
+          unit: cleanCH(String(x.unit || '')).trim(),
+          info: cleanCH(String(x.info || '')).trim()
+        })).filter(x => x.q.length > 12 && !isNaN(x.val) && x.val !== 0 && x.unit && !isUsed(x, used));
+        if (fresh.length) {
+          aiCache.push(...fresh);
+          try { localStorage.setItem(AI_CACHE_KEY, JSON.stringify(aiCache.slice(-160))); } catch (e) {}
+          if (stEl) stEl.textContent = '✦ KI-Nachschub aktiv: ' + (STARTER_DB.length + aiCache.length) + ' Schätzfragen im Pool';
+          return fresh;
+        }
+      }
+    } catch (e) {} finally { aiLoading = false; }
+    return [];
+  }
+
+  function renderScores() {
+    const strip = document.getElementById('scoreStrip');
+    strip.innerHTML = '';
+    const leadIdx = mode === 'group_digital' ? ((curRound - 1) % players.length) : -1;
+    players.forEach((p, idx) => {
+      const sp = document.createElement('span');
+      sp.className = 'score-chip' + (idx === leadIdx ? ' lead' : '');
+      sp.textContent = p.name + ': ' + p.score + ' Pkt.' + (idx === leadIdx ? ' ★' : '');
+      strip.appendChild(sp);
+    });
+    document.getElementById('roundBadge').textContent = 'Runde ' + curRound + ' / ' + totalRounds;
+  }
+
+  function makeSoloAnchor(realVal, diff) {
+    const ranges = { easy: [0.42, 0.72], medium: [0.20, 0.36], hard: [0.08, 0.18] };
+    const [minR, maxR] = ranges[diff] || ranges.medium;
+    const pct = minR + Math.random() * (maxR - minR);
+    const sign = Math.random() < 0.5 ? -1 : 1;
+    let candidate = realVal * (1 + sign * pct);
+    if (Math.abs(realVal) >= 1000) candidate = Math.round(candidate / 100) * 100;
+    else if (Math.abs(realVal) >= 100) candidate = Math.round(candidate / 5) * 5;
+    else if (Math.abs(realVal) >= 20 && Number.isInteger(realVal)) candidate = Math.round(candidate);
+    else candidate = Math.round(candidate * 10) / 10;
+    if (Math.abs(candidate - realVal) < 1e-6) candidate = realVal + (sign * Math.max(1, Math.round(realVal * 0.1)));
+    return candidate;
+  }
+
+  async function loadRound() {
+    roundLocked = false;
+    document.getElementById('resBox').style.display = 'none';
+    document.getElementById('swarmBox').style.display = 'none';
+    document.getElementById('analogAwardBox').style.display = 'none';
+    document.getElementById('resRanking').innerHTML = '';
+    renderScores();
+
+    const used = getCombinedUsed();
+    let pool = STARTER_DB.concat(aiCache).filter(q => (selectedCat === 'all' || q.cat === selectedCat) && !isUsed(q, used));
+    if (pool.length < 5) fetchFreshQuestions(selectedCat);
+    if (pool.length === 0) {
+      document.getElementById('qText').textContent = 'Suche frische Schätzfragen aus der Datenbank ...';
+      await fetchFreshQuestions(selectedCat);
+      const usedNow = getCombinedUsed();
+      pool = STARTER_DB.concat(aiCache).filter(q => (selectedCat === 'all' || q.cat === selectedCat) && !isUsed(q, usedNow));
+    }
+    if (pool.length === 0) {
+      sessionUsed.clear();
+      pool = STARTER_DB.concat(aiCache).filter(q => selectedCat === 'all' || q.cat === selectedCat);
+    }
+
+    curQuestion = pool[Math.floor(Math.random() * pool.length)];
+    sessionUsed.add(curQuestion.id);
+    sessionUsed.add('q:' + normQ(curQuestion.q));
+    players.forEach(p => savePlayerHist(p.name, curQuestion));
+
+    document.getElementById('qCatBadge').textContent = CAT_LABELS[curQuestion.cat] || 'Schätzfrage';
+    document.getElementById('qText').textContent = curQuestion.q;
+    document.getElementById('qUnitPill').textContent = 'Einheit: ' + curQuestion.unit;
+
+    const soloArea = document.getElementById('soloArea');
+    const digArea = document.getElementById('digitalGroupArea');
+    const anaArea = document.getElementById('analogGroupArea');
+    const leadBadge = document.getElementById('leadBadge');
+    soloArea.style.display = 'none'; digArea.style.display = 'none'; anaArea.style.display = 'none'; leadBadge.style.display = 'none';
+
+    if (mode === 'solo') {
+      soloShownVal = makeSoloAnchor(curQuestion.val, soloDiff);
+      document.getElementById('soloAnchorVal').textContent = fmtNum(soloShownVal);
+      document.getElementById('soloAnchorUnit').textContent = curQuestion.unit;
+      document.getElementById('btnHigher').disabled = false;
+      document.getElementById('btnLower').disabled = false;
+      soloArea.style.display = 'flex';
+    } else if (mode === 'group_digital') {
+      const leadIdx = (curRound - 1) % players.length;
+      leadBadge.style.display = 'inline-block';
+      leadBadge.textContent = '★ Spielleitung (letzte Eingabe): ' + players[leadIdx].name;
+      const order = [];
+      for (let k = 1; k <= players.length; k++) order.push((leadIdx + k) % players.length);
+      const box = document.getElementById('tipsContainer');
+      box.innerHTML = '';
+      order.forEach(pIdx => {
+        const isLead = pIdx === leadIdx;
+        const row = document.createElement('div');
+        row.className = 'tip-row' + (isLead ? ' lead' : '');
+        row.innerHTML = '<div><b>' + cleanCH(players[pIdx].name) + '</b>' + (isLead ? ' <span class="badge b-blue">Spielleitung</span>' : '') + '</div>' +
+          '<input type="text" inputmode="decimal" data-pidx="' + pIdx + '" placeholder="' + cleanCH(curQuestion.unit) + '">';
+        box.appendChild(row);
+      });
+      digArea.style.display = 'flex';
+    } else {
+      anaArea.style.display = 'flex';
+    }
+  }
+
+  function showResult(headline, isWrong) {
+    const rb = document.getElementById('resBox');
+    rb.className = 'res-box' + (isWrong ? ' wrong' : '');
+    rb.style.display = 'flex';
+    document.getElementById('resHeadline').textContent = headline;
+    document.getElementById('resSourceBadge').textContent = String(curQuestion.id).startsWith('ai_') ? '✦ KI-Datenbank' : '★ Kuratiert';
+    document.getElementById('resRealVal').textContent = fmtNum(curQuestion.val) + ' ' + curQuestion.unit;
+    document.getElementById('resExplain').textContent = curQuestion.info || '';
+    document.getElementById('nextRoundBtn').textContent = curRound >= totalRounds ? '🏆 Zur Schluss-Auswertung' : 'Nächste Frage ▶';
+    renderScores();
+    rb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function handleSoloGuess(pickHigher) {
+    if (roundLocked) return;
+    roundLocked = true;
+    document.getElementById('btnHigher').disabled = true;
+    document.getElementById('btnLower').disabled = true;
+    const realIsHigher = curQuestion.val > soloShownVal;
+    const ok = pickHigher === realIsHigher;
+    if (ok) { players[0].score += 1; beep(659, 0.22); }
+    else { beep(210, 0.28); }
+    if (pickHigher) players[0].highCount++; else players[0].lowCount++;
+    showResult(ok ? '✓ Richtig geschätzt! +1 Punkt' : '✕ Knapp daneben – diesmal 0 Punkte', !ok);
+  }
+  document.getElementById('btnHigher').addEventListener('click', () => handleSoloGuess(true));
+  document.getElementById('btnLower').addEventListener('click', () => handleSoloGuess(false));
+
+  document.getElementById('btnEvalDigital').addEventListener('click', () => {
+    if (roundLocked) return;
+    const inputs = Array.from(document.querySelectorAll('#tipsContainer input'));
+    const entries = [];
+    for (const inp of inputs) {
+      const val = parseUserNum(inp.value);
+      if (val === null) return alert('Bitte tragt für alle Spielenden eine gültige Zahl ein.');
+      const idx = parseInt(inp.dataset.pidx, 10);
+      entries.push({ idx, name: players[idx].name, guess: val, diff: Math.abs(val - curQuestion.val) });
+    }
+    roundLocked = true;
+    document.getElementById('digitalGroupArea').style.display = 'none';
+
+    entries.forEach(e => {
+      if (e.guess > curQuestion.val) players[e.idx].highCount++;
+      else if (e.guess < curQuestion.val) players[e.idx].lowCount++;
+    });
+
+    const minDiff = Math.min(...entries.map(e => e.diff));
+    const winners = entries.filter(e => Math.abs(e.diff - minDiff) < 1e-9);
+    winners.forEach(w => { players[w.idx].score += 1; });
+    beep(659, 0.24);
+
+    entries.sort((a, b) => a.diff - b.diff);
+    const rk = document.getElementById('resRanking');
+    rk.innerHTML = entries.map((e, i) => {
+      const isWin = Math.abs(e.diff - minDiff) < 1e-9;
+      return '<div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:8px;background:' + (isWin ? '#dcfce7' : '#f1f5f9') + ';font-size:0.88rem">' +
+        '<span><b>' + (i + 1) + '. ' + cleanCH(e.name) + '</b>' + (isWin ? ' (+1 Pkt.)' : '') + '</span>' +
+        '<span>Tipp: <b>' + fmtNum(e.guess) + '</b> (Abw.: ' + fmtNum(e.diff) + ')</span></div>';
+    }).join('');
+
+    // Protagonistar Mitte 9: Schwarm-Durchschnitt
+    const avg = entries.reduce((s, e) => s + e.guess, 0) / entries.length;
+    const avgDiff = Math.abs(avg - curQuestion.val);
+    const sb = document.getElementById('swarmBox');
+    sb.style.display = 'block';
+    if (avgDiff < minDiff) {
+      swarmBetterCount++;
+      sb.innerHTML = '<b>◎ Mitte-9-Effekt (Weisheit der Vielen):</b> Euer gemeinsamer Durchschnitt lag bei <b>' + fmtNum(avg) + ' ' + curQuestion.unit + '</b> (Abweichung nur ' + fmtNum(avgDiff) + ') – eure Gruppen-Mitte war damit genauer als jede Einzelperson!';
+    } else {
+      sb.innerHTML = '<b>◎ Gruppen-Mitte (Mitte 9):</b> Euer gemeinsamer Durchschnitt lag bei <b>' + fmtNum(avg) + ' ' + curQuestion.unit + '</b> (Abweichung: ' + fmtNum(avgDiff) + ').';
+    }
+
+    showResult('✓ Am nächsten: ' + winners.map(w => w.name).join(' & '), false);
+  });
+
+  document.getElementById('btnRevealAnalog').addEventListener('click', () => {
+    if (roundLocked) return;
+    roundLocked = true;
+    document.getElementById('analogGroupArea').style.display = 'none';
+    const box = document.getElementById('analogPicks');
+    box.innerHTML = '';
+    players.forEach((p, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'analog-pick'; b.textContent = '+1 ' + p.name;
+      b.addEventListener('click', () => {
+        const on = b.classList.toggle('picked');
+        p.score += on ? 1 : -1;
+        b.textContent = (on ? '✓ +1 ' : '+1 ') + p.name;
+        beep(on ? 659 : 330, 0.14);
+        renderScores();
+      });
+      box.appendChild(b);
+    });
+    document.getElementById('analogAwardBox').style.display = 'block';
+    beep(523, 0.18);
+    showResult('Lösung aufgedeckt – vergleicht eure Zettel!', false);
+  });
+
+  function showEndScreen() {
+    const sorted = players.slice().sort((a, b) => b.score - a.score);
+    const top = sorted[0];
+    document.getElementById('endTitle').textContent = mode === 'solo'
+      ? ('Du hast ' + top.score + ' von ' + totalRounds + ' Schätzungen getroffen!')
+      : ('Sieger:in der Runde: ' + sorted.filter(p => p.score === top.score).map(p => p.name).join(' & '));
+    document.getElementById('endSub').textContent = mode === 'solo'
+      ? 'Starkes Bauchgefühl – probiere als Nächstes gerne eine höhere Schwierigkeitsstufe!'
+      : ('Endstand nach ' + totalRounds + ' Runden');
+
+    const list = document.getElementById('podiumList');
+    list.innerHTML = sorted.map((p, idx) => {
+      let tendenz = '';
+      if (mode !== 'group_analog' && (p.highCount + p.lowCount) > 0) {
+        if (p.highCount > p.lowCount + 1) tendenz = ' · Tendenz: mutig nach oben';
+        else if (p.lowCount > p.highCount + 1) tendenz = ' · Tendenz: vorsichtig nach unten';
+        else tendenz = ' · Tendenz: ausgewogen in Mitte 9';
+      }
+      return '<div class="podium-row' + (idx === 0 ? ' first' : '') + '">' +
+        '<span>' + (idx === 0 ? '★ ' : ((idx + 1) + '. ')) + cleanCH(p.name) + '<span style="font-size:0.82rem;color:var(--muted);font-weight:500">' + tendenz + '</span></span>' +
+        '<strong>' + p.score + ' Pkt.</strong></div>';
+    }).join('');
+
+    const sw = document.getElementById('endSwarmSummary');
+    if (mode === 'group_digital' && swarmBetterCount > 0) {
+      sw.style.display = 'block';
+      sw.innerHTML = '<b>◎ Schwarm-Highlight:</b> In ' + swarmBetterCount + ' von ' + totalRounds + ' Runden war euer gemeinsamer Durchschnitt (Mitte 9) näher an der Wirklichkeit als die beste Einzelschätzung!';
+    } else {
+      sw.style.display = 'none';
+    }
+    beep(784, 0.32);
+    showScr('scr-end');
+  }
+
+  document.getElementById('nextRoundBtn').addEventListener('click', () => {
+    if (curRound >= totalRounds) { showEndScreen(); return; }
+    curRound++;
+    loadRound();
+  });
+
+  function startGame() {
+    selectedCat = document.getElementById('catSel').value;
+    totalRounds = parseInt(document.getElementById('roundsSel').value, 10) || 8;
+    soloDiff = document.getElementById('diffSel').value;
+    const inputs = Array.from(document.querySelectorAll('#playerInputs input'));
+    players = inputs.map((inp, idx) => ({
+      name: cleanCH(inp.value).trim() || (mode === 'solo' ? 'Solo-Gast' : ('Spielende Person ' + (idx + 1))),
+      score: 0, highCount: 0, lowCount: 0
+    }));
+    curRound = 1;
+    swarmBetterCount = 0;
+    showScr('scr-game');
+    loadRound();
+  }
+
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('playAgainBtn').addEventListener('click', startGame);
+  document.getElementById('backMenuBtn').addEventListener('click', () => showScr('scr-setup'));
+  document.getElementById('menuTopBtn').addEventListener('click', () => showScr('scr-setup'));
+
+  renderPlayerInputs();
+})();
+</script>
+</body>
+</html>
